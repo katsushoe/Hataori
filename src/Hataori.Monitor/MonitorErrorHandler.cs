@@ -28,4 +28,33 @@ public sealed class MonitorErrorHandler(MonitorFileLogger logger)
             MessageBox.Show(owner, $"{guidance}{Environment.NewLine}{Environment.NewLine}{logNotice}", "Hataori Monitor", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
+
+    /// <summary>一時的な失敗を、スタックトレースなしの警告としてログへ保存します。ログの保存失敗は無視します。</summary>
+    public void Warn(string message, Exception exception)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        ArgumentNullException.ThrowIfNull(exception);
+        try
+        {
+            logger.LogWarning("{Message}: {ExceptionType}: {ExceptionMessage}", message, exception.GetType().Name, exception.Message);
+        }
+        catch (Exception)
+        {
+            // 警告は診断用の補助情報であり、保存できなくても表示更新は続ける。
+        }
+    }
+
+    /// <summary>回復などの経過を情報としてログへ保存します。ログの保存失敗は無視します。</summary>
+    public void Info(string message)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        try
+        {
+            logger.LogInformation("{Message}", message);
+        }
+        catch (Exception)
+        {
+            // 情報は診断用の補助情報であり、保存できなくても表示更新は続ける。
+        }
+    }
 }

@@ -120,6 +120,32 @@ public sealed class SqliteTaskRepository : ITaskRepository
         return tasks;
     }
 
+    public async Task<IReadOnlyList<HataoriTask>> ListActiveAndRecentAsync(int recentLimit, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(recentLimit);
+        // 日時はUTCのラウンドトリップ形式で保存しているため、文字列の並びが時刻の並びと一致する。
+        const string sql = """
+            SELECT workspace_id, task_id, task_name, agent_id, conversation_id, origin_message_id, status, summary, current_work, progress_percent, started_at_utc, last_activity_at_utc, completed_at_utc, result
+            FROM tasks
+            WHERE lower(status) = 'active'
+               OR task_id IN (SELECT task_id FROM tasks WHERE lower(status) <> 'active' ORDER BY last_activity_at_utc DESC, task_id LIMIT $recent_limit)
+            ORDER BY last_activity_at_utc DESC, task_id;
+            """;
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.Parameters.AddWithValue("$recent_limit", recentLimit);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        var tasks = new List<HataoriTask>();
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            tasks.Add(ReadTask(reader));
+        }
+
+        return tasks;
+    }
+
     public async Task UpdateAsync(HataoriTask task, string eventType, CancellationToken cancellationToken)
     {
         await UpdateAsync(task, eventType, null, cancellationToken).ConfigureAwait(false);

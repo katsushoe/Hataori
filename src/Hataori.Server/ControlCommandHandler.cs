@@ -128,7 +128,8 @@ public sealed class ControlCommandHandler
 
     private async Task<ControlResponse> CreateMonitorResponseAsync(CancellationToken cancellationToken)
     {
-        var tasks = await _tasks.ListAsync(null, null, cancellationToken).ConfigureAwait(false);
+        // 全Task（要約・結果の長文を含む）を3秒ごとに読むと高負荷時に応答が遅れるため、データベース側で絞り込む。
+        var tasks = await _tasks.ListActiveAndRecentAsync(MonitorRecentItemLimit, cancellationToken).ConfigureAwait(false);
         var sessions = await _sessions.ListAsync(null, null, cancellationToken).ConfigureAwait(false);
         var runs = await _runs.ListAsync(null, null, cancellationToken).ConfigureAwait(false);
         var queued = await _queue.ListAsync(null, cancellationToken).ConfigureAwait(false);

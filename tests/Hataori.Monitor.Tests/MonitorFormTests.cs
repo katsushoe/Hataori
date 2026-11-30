@@ -34,6 +34,38 @@ public sealed class MonitorFormTests
     }
 
     [Fact]
+    public void Transient_timeouts_log_warnings_then_one_error_and_reset_on_recovery()
+    {
+        RunOnStaAsync(async () =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "hataori-monitor-tests", "timeouts-" + Guid.NewGuid().ToString("N"));
+            var logger = new MonitorFileLogger(directory);
+            var client = new FakeMonitorControlClient(Snapshot("active", "running")) { SnapshotFailure = new TimeoutException("Hataori Server did not respond before the timeout.") };
+            using var form = new MonitorForm("test-pipe", client, new MonitorErrorHandler(logger), new FakeMonitorDialogs());
+
+            for (var attempt = 0; attempt < MonitorForm.ConnectionFailureErrorThreshold + 2; attempt++)
+            {
+                await form.RefreshSnapshotAsync();
+            }
+
+            Assert.Equal(MonitorForm.ConnectionFailureErrorThreshold + 2, form.ConsecutiveConnectionFailures);
+            // 表示言語に関係なく、接続欄には毎回の失敗内容を表示し続ける。
+            Assert.Contains("did not respond before the timeout", form.ConnectionStatus, StringComparison.Ordinal);
+            var failedLines = File.ReadAllLines(logger.LogPath);
+            // 閾値未満は警告、閾値でエラー1件、その後は回復まで記録しない。
+            Assert.Equal(MonitorForm.ConnectionFailureErrorThreshold - 1, failedLines.Count(line => line.Contains("[W]", StringComparison.Ordinal)));
+            Assert.Single(failedLines, line => line.Contains("[E]", StringComparison.Ordinal));
+
+            client.SnapshotFailure = null;
+            await form.RefreshSnapshotAsync();
+
+            Assert.Equal(0, form.ConsecutiveConnectionFailures);
+            Assert.Contains(File.ReadAllLines(logger.LogPath), line => line.Contains("recovered after", StringComparison.Ordinal));
+            Directory.Delete(directory, recursive: true);
+        });
+    }
+
+    [Fact]
     public void Selection_enables_cancellation_only_for_cancellable_states()
     {
         RunOnStaAsync(async () =>
@@ -493,9 +525,13 @@ public sealed class MonitorFormTests
 
         public int SnapshotRequests { get; private set; }
 
+        /// <summary>設定すると、スナップショット取得がこの例外で失敗します。</summary>
+        public Exception? SnapshotFailure { get; set; }
+
         public Task<MonitorSnapshot> GetSnapshotAsync(string pipeName, TimeSpan timeout, CancellationToken cancellationToken)
         {
             SnapshotRequests++;
+            if (SnapshotFailure is not null) return Task.FromException<MonitorSnapshot>(SnapshotFailure);
             return Task.FromResult(_snapshots.Count > 1 ? _snapshots.Dequeue() : _snapshots.Peek());
         }
 

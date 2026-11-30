@@ -82,6 +82,44 @@ public sealed class SqliteTaskRepositoryTests : IDisposable
         (await service.GetRelationsAsync("task-2", CancellationToken.None)).Should().ContainSingle().Which.RelationType.Should().Be("depends_on");
     }
 
+    [Fact]
+    public async Task ListActiveAndRecent_ManyEndedTasks_ReturnsAllActiveAndNewestEndedWithinLimit()
+    {
+        var connectionString = new SqliteConnectionStringBuilder { DataSource = _databasePath, ForeignKeys = true, Pooling = false }.ToString();
+        var repository = new SqliteTaskRepository(connectionString);
+        await repository.InitializeAsync(CancellationToken.None);
+        var start = new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero);
+        // 実行中のTaskは最終活動が最も古くても必ず含める。
+        await repository.AddAsync(HataoriTask.Start("active-old", "古い実行中", "codex", null, null, "概要", "開始", start), CancellationToken.None);
+        for (var index = 1; index <= 5; index++)
+        {
+            var task = HataoriTask.Start($"ended-{index}", "完了", "codex", null, null, "概要", "開始", start.AddMinutes(index));
+            task.Complete("ok", start.AddMinutes(index));
+            await repository.AddAsync(task, CancellationToken.None);
+        }
+
+        var listed = await repository.ListActiveAndRecentAsync(2, CancellationToken.None);
+
+        listed.Select(task => task.TaskId).Should().Equal("ended-5", "ended-4", "active-old");
+    }
+
+    [Fact]
+    public async Task ListActiveAndRecent_LimitZero_ReturnsOnlyActive()
+    {
+        var connectionString = new SqliteConnectionStringBuilder { DataSource = _databasePath, ForeignKeys = true, Pooling = false }.ToString();
+        var repository = new SqliteTaskRepository(connectionString);
+        await repository.InitializeAsync(CancellationToken.None);
+        var now = DateTimeOffset.UtcNow;
+        await repository.AddAsync(HataoriTask.Start("active", "実行中", "codex", null, null, "概要", "開始", now), CancellationToken.None);
+        var ended = HataoriTask.Start("ended", "完了", "codex", null, null, "概要", "開始", now);
+        ended.Complete("ok", now);
+        await repository.AddAsync(ended, CancellationToken.None);
+
+        var listed = await repository.ListActiveAndRecentAsync(0, CancellationToken.None);
+
+        listed.Should().ContainSingle().Which.TaskId.Should().Be("active");
+    }
+
     public void Dispose()
     {
         if (File.Exists(_databasePath))
