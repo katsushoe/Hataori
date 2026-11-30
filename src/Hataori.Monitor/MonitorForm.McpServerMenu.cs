@@ -46,6 +46,9 @@ public partial class MonitorForm
         mcpServerMenuItem.Image = image;
         mcpStatusLabel.Image = image;
         mcpStatusLabel.Text = _mcpProgress ?? DescribeStatus(_mcpStatus);
+        // トレイアイコン自体にも状態ランプを重ね、メニューを開かなくても状態が分かるようにする。
+        trayIcon.Icon = _trayIcons.For(_mcpStatus.State);
+        trayIcon.Text = TrayText(DescribeStatus(_mcpStatus));
         var canControl = _mcp?.CanControl == true;
         var idle = _mcp is not null && !_serverBusy && !_stopping;
         var running = _mcpStatus.State == McpServerState.Running;
@@ -54,6 +57,16 @@ public partial class MonitorForm
         mcpStopMenuItem.Enabled = idle && canControl && _mcpStatus.State != McpServerState.Stopped;
         restartServerMenuItem.Enabled = !_serverBusy && !_stopping && _server?.IsRunning == true;
         exitMenuItem.Enabled = !_serverBusy;
+    }
+
+    internal Icon? TrayIconImage => trayIcon.Icon;
+    internal string TrayIconText => trayIcon.Text;
+
+    /// <summary>通知領域のツールチップ（上限127文字）に収まるよう、製品名と状態をつなげます。</summary>
+    internal static string TrayText(string status)
+    {
+        var text = $"Hataori Monitor - {status}";
+        return text.Length <= 127 ? text : text[..127];
     }
 
     internal static string DescribeStatus(McpServerStatus status) => status.State switch

@@ -14,6 +14,7 @@ public partial class MonitorForm : Form
     private readonly IMonitorDialogs _dialogs;
     private readonly Icon _windowIcon;
     private readonly Icon _notifyIcon;
+    private readonly McpTrayIcons _trayIcons;
     private bool _refreshing;
     private int _consecutiveConnectionFailures;
 
@@ -36,6 +37,7 @@ public partial class MonitorForm : Form
         _windowIcon = MonitorIcon.Load(SystemInformation.IconSize);
         _notifyIcon = MonitorIcon.Load(SystemInformation.SmallIconSize);
         Icon = _windowIcon;
+        _trayIcons = new McpTrayIcons(_notifyIcon);
         trayIcon.Icon = _notifyIcon;
         ApplyLocalizedText();
     }
@@ -51,7 +53,12 @@ public partial class MonitorForm : Form
         if (_settings.AutoUpdate && !_skipUpdate) await CheckForUpdateAsync(manual: false).ConfigureAwait(true);
     }
 
-    private async void RefreshTimerTick(object? sender, EventArgs e) => await RefreshSnapshotAsync().ConfigureAwait(true);
+    private async void RefreshTimerTick(object? sender, EventArgs e)
+    {
+        await RefreshSnapshotAsync().ConfigureAwait(true);
+        // トレイアイコンのランプを最新に保つため、表示の更新と同じ間隔でMCPサーバーの状態も確認する。
+        await RefreshMcpStatusAsync().ConfigureAwait(true);
+    }
 
     private async void RefreshButtonClick(object? sender, EventArgs e) => await RefreshSnapshotAsync().ConfigureAwait(true);
 

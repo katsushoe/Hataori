@@ -251,6 +251,29 @@ public sealed class MonitorFormTests
     }
 
     [Fact]
+    public void Tray_icon_and_tooltip_follow_the_checked_mcp_status()
+    {
+        RunOnStaAsync(async () =>
+        {
+            var controller = new FakeMcpController { Status = new McpServerStatus(McpServerState.Stopped) };
+            using var form = CreateForm(new FakeMonitorControlClient(Snapshot("active")), new FakeMonitorDialogs());
+            var plain = form.TrayIconImage;
+            form.ConfigureMcpServer(controller);
+
+            await form.RefreshMcpStatusAsync();
+            var stopped = form.TrayIconImage;
+            Assert.NotSame(plain, stopped);
+            Assert.Contains("Hataori Monitor", form.TrayIconText);
+
+            controller.Status = new McpServerStatus(McpServerState.Running, "9.9.9.9");
+            await form.RefreshMcpStatusAsync();
+            Assert.NotSame(stopped, form.TrayIconImage);
+            Assert.Contains("9.9.9.9", form.TrayIconText);
+            Assert.True(form.TrayIconText.Length <= 127);
+        });
+    }
+
+    [Fact]
     public void Start_and_stop_are_disabled_when_monitor_does_not_manage_the_server()
     {
         RunOnStaAsync(async () =>
