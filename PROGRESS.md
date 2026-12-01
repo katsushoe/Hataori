@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.01: 残作業を再確認。`develop`は`origin/develop`と一致（`8720370`）、`releases/latest`は`v3.2.13.0`、`E:\Hataori`は3.2.13.0で`doctor` healthy。Release前のSolutionビルド・全テスト実行中（11:55～12:05）に、Serverの遅い要求が32件（最大5.8秒）、Monitorは12:03に3回連続のタイムアウトでエラー1件を記録し、4秒後に回復を記録した（連続失敗時だけエラーにする3.2.12.0の設計どおり）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.01: 3.2.13.0をGitHub Releaseとして公開（ユーザーご本人の承認）。Release前にビルド警告0・エラー0、テスト326件合格（スキップ1件）を確認し、検証記録`docs/validation/2026-12-01-installer-3.2.13.0.md`を追加。PR #20で`develop`を`main`へ反映（merge commit `ea066b8`）、タグ`v3.2.13.0`を作成し、Release `464216446`に導入・確認済みと同じMSI（SHA-256 `e5ee9743…13a1`、未署名）を添付。`releases/latest`が`v3.2.13.0`を返し、MSIのURLが`/download/v3.2.13.0/`、APIのダイジェストが一致することを確認。残作業は0件。
 - 2026.12.01: 残作業を再確認。GitHubの最新正式Releaseは引き続き`v3.2.11.0`（Release ID `461702878`）で、3.2.13.0は未公開。`E:\Hataori`は3.2.13.0で`doctor` healthy。本日（～11:00）のServerの遅い要求は4件（1.0～1.6秒、Monitorの待ち時間5秒未満）、Monitorの警告・エラーは0件。残作業は3.2.13.0のGitHub Release公開の1件で変更なし。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.01: 残作業の訂正。MonitorからのAgent Runのキャンセルは2026.11.28に3.2.9.0で合格済み（`docs/validation/2026-11-03-monitor-live-acceptance.md`）であり、残作業へ加えたのは誤り。Monitorの受入確認の未確認項目はすべて確認済みのため、受入確認軸を50→100とし、Monitor 88%→100%、Phase 1 98%→100%、全体99%→100%。履歴表へ2026.12.01列を追加し、進捗グラフを同期。残作業は3.2.13.0のGitHub Release公開の1件。
