@@ -14,7 +14,9 @@ public partial class MonitorForm : Form
     private readonly IMonitorDialogs _dialogs;
     private readonly Icon _windowIcon;
     private readonly Icon _notifyIcon;
+    private readonly McpTrayIcons _trayIcons;
     private bool _refreshing;
+    private int _consecutiveConnectionFailures;
 
     public MonitorForm(string pipeName, MonitorControlClient client, MonitorErrorHandler errors)
         : this(pipeName, client, errors, new WinFormsMonitorDialogs())
@@ -35,6 +37,7 @@ public partial class MonitorForm : Form
         _windowIcon = MonitorIcon.Load(SystemInformation.IconSize);
         _notifyIcon = MonitorIcon.Load(SystemInformation.SmallIconSize);
         Icon = _windowIcon;
+        _trayIcons = new McpTrayIcons(_notifyIcon);
         trayIcon.Icon = _notifyIcon;
         ApplyLocalizedText();
     }
@@ -50,7 +53,12 @@ public partial class MonitorForm : Form
         if (_settings.AutoUpdate && !_skipUpdate) await CheckForUpdateAsync(manual: false).ConfigureAwait(true);
     }
 
-    private async void RefreshTimerTick(object? sender, EventArgs e) => await RefreshSnapshotAsync().ConfigureAwait(true);
+    private async void RefreshTimerTick(object? sender, EventArgs e)
+    {
+        await RefreshSnapshotAsync().ConfigureAwait(true);
+        // トレイアイコンのランプを最新に保つため、表示の更新と同じ間隔でMCPサーバーの状態も確認する。
+        await RefreshMcpStatusAsync().ConfigureAwait(true);
+    }
 
     private async void RefreshButtonClick(object? sender, EventArgs e) => await RefreshSnapshotAsync().ConfigureAwait(true);
 
@@ -88,6 +96,11 @@ public partial class MonitorForm : Form
             mcpValueLabel.Text = snapshot.System.Mcp;
             sqliteValueLabel.Text = snapshot.System.Sqlite;
             connectionStatusLabel.Text = DisplayLanguage.Text($"接続中: {_pipeName} / {DateTimeOffset.Now:T}", $"Connected: {_pipeName} / {DateTimeOffset.Now:T}");
+            if (_consecutiveConnectionFailures > 0)
+            {
+                _errors.Info($"[Monitor] Server connection recovered after {_consecutiveConnectionFailures} consecutive failure(s)");
+                _consecutiveConnectionFailures = 0;
+            }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         catch (Exception exception)
@@ -96,9 +109,14 @@ public partial class MonitorForm : Form
             connectionStatusLabel.Text = transient
                 ? DisplayLanguage.Text($"接続エラー: {exception.Message}", $"Connection error: {exception.Message}")
                 : DisplayLanguage.Text("表示データの取得に失敗しました。詳細はログを確認してください。", "Failed to retrieve display data. Check the log for details.");
-            _errors.Report(exception, this, transient
-                ? DisplayLanguage.Text("Serverへ接続できませんでした。Serverが起動しているか確認してください。", "Could not connect to Server. Verify that Server is running.")
-                : DisplayLanguage.Text("表示データを読み込めませんでした。Monitorを再起動し、解消しない場合はログを管理者へ共有してください。", "Could not load display data. Restart Monitor and share the log with an administrator if the problem continues."), showDialog: !transient);
+            if (transient)
+            {
+                ReportConnectionFailure(exception);
+            }
+            else
+            {
+                _errors.Report(exception, this, DisplayLanguage.Text("表示データを読み込めませんでした。Monitorを再起動し、解消しない場合はログを管理者へ共有してください。", "Could not load display data. Restart Monitor and share the log with an administrator if the problem continues."), showDialog: true);
+            }
         }
         finally
         {
@@ -107,6 +125,30 @@ public partial class MonitorForm : Form
             if (!IsDisposed) UpdateActionButtons();
         }
     }
+
+    /// <summary>
+    /// 接続の一時的な失敗を記録します。PCが高負荷のときの単発の遅れは警告にとどめ、
+    /// <see cref="ConnectionFailureErrorThreshold"/>回続いた時点で1回だけエラーとして記録します。
+    /// その後は回復するまで記録しないため、Serverが長く止まっていてもログが増え続けません。
+    /// </summary>
+    private void ReportConnectionFailure(Exception exception)
+    {
+        _consecutiveConnectionFailures++;
+        if (_consecutiveConnectionFailures < ConnectionFailureErrorThreshold)
+        {
+            _errors.Warn($"[Monitor] Server connection failed ({_consecutiveConnectionFailures}/{ConnectionFailureErrorThreshold})", exception);
+        }
+        else if (_consecutiveConnectionFailures == ConnectionFailureErrorThreshold)
+        {
+            _errors.Report(exception, this, DisplayLanguage.Text("Serverへ接続できませんでした。Serverが起動しているか確認してください。", "Could not connect to Server. Verify that Server is running."), showDialog: false);
+        }
+    }
+
+    /// <summary>接続の失敗が何回続いたらエラーとして記録するかを示します。</summary>
+    internal const int ConnectionFailureErrorThreshold = 3;
+
+    /// <summary>現在続いている接続の失敗回数です（テスト用）。</summary>
+    internal int ConsecutiveConnectionFailures => _consecutiveConnectionFailures;
 
     /// <summary>
     /// 一覧を新しいデータで置き換え、選択していた行（キー列の値で特定）とスクロール位置を保ちます。

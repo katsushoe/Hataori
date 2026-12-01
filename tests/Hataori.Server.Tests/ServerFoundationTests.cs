@@ -156,7 +156,7 @@ public sealed class ServerFoundationTests
         run.MarkRunning(1234, now);
         var message = new IncomingMessage("message-2", "conversation-2", "codex", Directory.GetCurrentDirectory(), "sender", null, "prompt", "body", null, now);
         var queued = new QueuedMessage(1, 1, 0, message, now);
-        tasks.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(new[] { task });
+        tasks.ListActiveAndRecentAsync(ControlCommandHandler.MonitorRecentItemLimit, Arg.Any<CancellationToken>()).Returns(new[] { task });
         sessions.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(Array.Empty<ConversationSession>());
         runs.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(new[] { run });
         queue.ListAsync(null, Arg.Any<CancellationToken>()).Returns(new[] { queued });
@@ -190,7 +190,7 @@ public sealed class ServerFoundationTests
             task.Complete("ok", start.AddMinutes(index));
             return task;
         }).ToArray();
-        tasks.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(ended.Append(active).ToArray());
+        tasks.ListActiveAndRecentAsync(ControlCommandHandler.MonitorRecentItemLimit, Arg.Any<CancellationToken>()).Returns(ended.Append(active).ToArray());
         sessions.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(Array.Empty<ConversationSession>());
         runs.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(Array.Empty<AgentRun>());
         queue.ListAsync(null, Arg.Any<CancellationToken>()).Returns(Array.Empty<QueuedMessage>());
@@ -214,7 +214,7 @@ public sealed class ServerFoundationTests
         var runs = Substitute.For<IAgentRunRepository>();
         var queue = Substitute.For<IMessageQueueRepository>();
         var now = DateTimeOffset.UtcNow;
-        tasks.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(new[] { HataoriTask.Start("task-1", "Monitor", "codex", "conversation-1", null, "監視", "実行中", now) });
+        tasks.ListActiveAndRecentAsync(ControlCommandHandler.MonitorRecentItemLimit, Arg.Any<CancellationToken>()).Returns(new[] { HataoriTask.Start("task-1", "Monitor", "codex", "conversation-1", null, "監視", "実行中", now) });
         sessions.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(new[] { ConversationSession.Create("conversation-1", "codex", "native-1", now) });
         runs.ListAsync(null, null, Arg.Any<CancellationToken>()).Returns(new[] { AgentRun.Queue("run-1", "message-1", "conversation-1", "codex", now) });
         queue.ListAsync(null, Arg.Any<CancellationToken>()).Returns(Array.Empty<QueuedMessage>());

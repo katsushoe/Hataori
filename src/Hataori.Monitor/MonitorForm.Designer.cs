@@ -58,6 +58,7 @@ partial class MonitorForm
         base.Dispose(disposing);
         if (disposing)
         {
+            _trayIcons.Dispose();
             _notifyIcon.Dispose();
             _mcpLed.Dispose();
             _windowIcon.Dispose();
