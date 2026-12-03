@@ -19,11 +19,25 @@ public sealed class McpTrayIconsTests
         Assert.NotSame(plain, icon);
         Assert.Equal(new Size(16, 16), icon.Size);
         using var bitmap = icon.ToBitmap();
-        // バッジ（直径7px）の中心付近が状態の色、左上はアイコンのまま。
+        // バッジ（白い縁を含め直径8px＝幅の半分）の中心付近はグラデーションの中間色、左上はアイコンのまま。
+        Assert.Equal(8F, McpTrayIcons.BadgeDiameter(new Size(16, 16)));
+        var color = McpStatusLed.ColorFor(state);
+        var light = McpStatusLed.Lighten(color, 0.5F);
+        var dark = McpStatusLed.Darken(color, 0.1F);
         var center = bitmap.GetPixel(12, 12);
-        var expected = McpStatusLed.ColorFor(state);
-        Assert.True(Math.Abs(center.R - expected.R) <= 2 && Math.Abs(center.G - expected.G) <= 2 && Math.Abs(center.B - expected.B) <= 2,
-            $"badge color {center} != {expected}");
+        Assert.True(Math.Abs(center.R - ((light.R + dark.R) / 2)) <= 25
+                && Math.Abs(center.G - ((light.G + dark.G) / 2)) <= 25
+                && Math.Abs(center.B - ((light.B + dark.B) / 2)) <= 25,
+            $"badge color {center} is not between {light} and {dark}");
+
+        // 色の部分の外周（下端）には、状態色より暗い縁線がある。
+        var edge = bitmap.GetPixel(12, 14);
+        Assert.True(edge.R + edge.G + edge.B < color.R + color.G + color.B,
+            $"badge edge {edge} is not darker than {color}");
+
+        // さらに外側（右下の角に接する左端）は白い縁取り。
+        var ring = bitmap.GetPixel(8, 12);
+        Assert.True(ring.A > 0 && ring.R > 200 && ring.G > 200 && ring.B > 200, $"badge ring {ring} is not white");
         using var plainBitmap = plain.ToBitmap();
         Assert.Equal(plainBitmap.GetPixel(4, 4).ToArgb(), bitmap.GetPixel(4, 4).ToArgb());
         Assert.Same(icon, icons.For(state));
