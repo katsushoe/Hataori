@@ -28,7 +28,11 @@ internal sealed class McpTrayIcons : IDisposable
         _icons.Clear();
     }
 
-    /// <summary>元のアイコンを描き、右下に白い縁取りの付いた色付きの丸を重ねます。</summary>
+    /// <summary>
+    /// 元のアイコンを描き、右下に白い縁取りの付いた色付きの丸を重ねます。
+    /// 小さいトレイアイコンでも見分けられるよう、直径はアイコン幅の半分とし、色の部分は
+    /// グラデーションで塗って濃い色の縁線で囲みます（Itoguruma・Kotodamaのランプと同じ大きさ）。
+    /// </summary>
     internal static Icon WithBadge(Icon plain, Color color)
     {
         var size = plain.Size;
@@ -41,12 +45,17 @@ internal sealed class McpTrayIcons : IDisposable
             graphics.PixelOffsetMode = PixelOffsetMode.Half;
             graphics.DrawIcon(plain, new Rectangle(Point.Empty, size));
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            var diameter = Math.Max(6, size.Width * 7 / 16);
-            var badge = new RectangleF(size.Width - diameter, size.Height - diameter, diameter - 0.5F, diameter - 0.5F);
+            var diameter = BadgeDiameter(size);
+            var badge = new RectangleF(size.Width - diameter, size.Height - diameter, diameter, diameter);
             using (var ring = new SolidBrush(Color.White)) graphics.FillEllipse(ring, badge);
             var inset = Math.Max(1F, diameter / 7F);
             badge.Inflate(-inset, -inset);
-            using (var fill = new SolidBrush(color)) graphics.FillEllipse(fill, badge);
+            using (var fill = new LinearGradientBrush(badge, McpStatusLed.Lighten(color, 0.5F), McpStatusLed.Darken(color, 0.1F), LinearGradientMode.Vertical))
+            {
+                graphics.FillEllipse(fill, badge);
+            }
+
+            using (var edge = new Pen(McpStatusLed.Darken(color, 0.45F), 1F)) graphics.DrawEllipse(edge, badge);
         }
 
         var handle = bitmap.GetHicon();
@@ -60,6 +69,9 @@ internal sealed class McpTrayIcons : IDisposable
             DestroyIcon(handle);
         }
     }
+
+    /// <summary>ランプ（白い縁を含む）の直径です。アイコン幅の半分で、最小7pxです。</summary>
+    internal static float BadgeDiameter(Size size) => Math.Max(7F, size.Width * 0.5F);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
