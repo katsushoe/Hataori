@@ -1,8 +1,9 @@
 # PROGRESS.md Version
-2026.12.01
+2026.12.03
 
 # 変更履歴
 
+- 2026.12.03: 残作業を再確認。`develop`は`origin/develop`より1件先行（`a46a295`、2026.12.01の記録commitが未push）、`releases/latest`は`v3.2.13.0`、`E:\Hataori`は3.2.13.0で`doctor` healthy。前回確認（12.01 23:09）以降、12.02 05:11～05:21にServerの遅い要求27件（最大8.1秒、原因の負荷は未確認）があり、Monitorは3回・4回連続のタイムアウトでエラー2件を記録し、いずれも数秒で回復（連続失敗時だけエラーにする3.2.12.0の設計どおり）。同時間帯にServer側はControl Pipeの`Pipe is broken`をエラーとして10件記録。05:29にItogurumaへの接続拒否（Itoguruma側の停止）。12.03 07:51と08:13のWindows再起動（イベントID 1074）でServer・Monitorは終了ログなしで停止し、08:20に起動して稼働中。残作業は未pushの記録commitのpush 1件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.01: 23:09に残作業を再確認。`develop`は`origin/develop`と一致（`9d7529e`）、`releases/latest`は`v3.2.13.0`、Monitor・Serverは04:58の起動から停止なく稼働し`doctor` healthy。12:05以降のServerの遅い要求は12時台12件（最大1.8秒）、17時台61件（平均2.5秒、最大7.2秒）。Monitorは17:34～17:38に警告4件（連続失敗は最大2回）で、エラーは0件。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.01: 残作業を再確認。`develop`は`origin/develop`と一致（`8720370`）、`releases/latest`は`v3.2.13.0`、`E:\Hataori`は3.2.13.0で`doctor` healthy。Release前のSolutionビルド・全テスト実行中（11:55～12:05）に、Serverの遅い要求が32件（最大5.8秒）、Monitorは12:03に3回連続のタイムアウトでエラー1件を記録し、4秒後に回復を記録した（連続失敗時だけエラーにする3.2.12.0の設計どおり）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.01: 3.2.13.0をGitHub Releaseとして公開（ユーザーご本人の承認）。Release前にビルド警告0・エラー0、テスト326件合格（スキップ1件）を確認し、検証記録`docs/validation/2026-12-01-installer-3.2.13.0.md`を追加。PR #20で`develop`を`main`へ反映（merge commit `ea066b8`）、タグ`v3.2.13.0`を作成し、Release `464216446`に導入・確認済みと同じMSI（SHA-256 `e5ee9743…13a1`、未署名）を添付。`releases/latest`が`v3.2.13.0`を返し、MSIのURLが`/download/v3.2.13.0/`、APIのダイジェストが一致することを確認。残作業は0件。
@@ -198,7 +199,7 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.11.24: 機織り機の正面図を描いたアプリアイコン（`assets/icon`）をMonitorのexe・ウィンドウ・トレイとMSIの「アプリ」一覧表示へ組み込み、通知領域での表示を目視確認しました。ユーザー単位版3.2.1.0の変更（`f780acf`）と、Itoguruma 0.3.44の登録・リースAPI対応（3.2.2.0、`5be9a29`）をcommitし、`develop`へpush済みです。2026.11.25時点で`E:\Hataori`は3.2.3.0で稼働し、`doctor` healthy、Itoguruma 0.3.45への接続と受信・ACKを確認済みです。HataoriはMoyaiとGithubieへ登録済みで、2026.11.25からMoyai経由のGit操作が再び使えています（2026.11.24はGithubie 2.2.2.0更新後の固定ハッシュ値不一致のためGithubie経由）。
 
-2026.12.01: `E:\Hataori`は3.2.13.0（トレイの状態ランプ付き）で稼働中（2026.12.01 04:58起動、ジョブ外起動、`doctor` healthy）。残作業はありません。
+2026.12.03: `E:\Hataori`は3.2.13.0（トレイの状態ランプ付き）で稼働中（2026.12.03 08:20起動、`doctor` healthy）。残作業は未pushの記録commit（`a46a295`）のpush 1件です。
 
 （完了 2026.12.01、ユーザーご本人の承認）3.2.13.0（トレイの状態ランプとControl Pipe対策を含む）をGitHub Release `v3.2.13.0`（Release ID `464216446`）として公開。`releases/latest`は`v3.2.13.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 
