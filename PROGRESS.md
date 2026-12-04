@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.04: 15:39に残作業を再確認。`develop`は`origin/develop`と一致（`f895a02`）、`releases/latest`は`v3.2.15.0`、Monitor・Serverは11:56の起動から優先度「通常以上」で稼働し`/health` ok 3.2.15.0、`doctor` healthy。15:21以降の遅い要求・エラーは0件、Monitorの警告・エラーも0件。残作業はControl Pipeの遅延原因の特定1件（高負荷時の観察を継続）。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.04: 3.2.15.0をGitHub Releaseとして公開（ユーザーご本人の承認）。検証記録`docs/validation/2026-12-04-installer-3.2.15.0.md`を追加し、PR #22で`develop`を`main`へ反映（Moyai経由でmerge、merge commit `dd1f1c8`）、タグ`v3.2.15.0`を`dd1f1c8`へ作成し、Release `468779118`に導入・確認済みと同じMSI（SHA-256 `b2418703…b72c`、未署名）を添付。`releases/latest`が`v3.2.15.0`を返し、MSIのURLが`/download/v3.2.15.0/`、APIのダイジェストが一致することを確認。残作業はControl Pipeの遅延原因の特定1件。
 - 2026.12.04: 15:21に残作業を再確認。`develop`は`origin/develop`と一致（`b3260bd`）、`releases/latest`は`v3.2.14.0`（3.2.15.0は未公開）。Monitor・Serverは11:56の起動から優先度「通常以上」で稼働し`/health` ok 3.2.15.0、`doctor` healthy。起動後のServerの遅い要求は1件（11時台、1.4秒）、エラー0件、Monitorの警告・エラー0件。15:00～15:05のSolutionビルド・全テスト実行中も遅い要求0件（3.2.14.0では同種の作業中に161件、最大34.3秒）。観察は約3.5時間・高負荷1回分のため、原因の特定は未了で継続。Githubieの完了連絡（Itoguruma `752cff76c0de4425ae13239db406781f`）は、スレッド`hataori-githubie-release-retag-20261129`を`hataori`と送信元エージェントの受信箱でリースしても未処理0件で、処理済みと判断し残作業から外した。残作業は2件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.04: 担当未登録で未commitだった3.2.15.0の変更（プロセス優先度の引き上げ）を、ユーザーご本人の指示で再検証してcommit。Releaseビルド警告0・エラー0、テスト327件合格（スキップ1件）。ソースの最終更新（11:45）がMSI作成（11:54）より前で、`E:\Hataori`の3.2.15.0（Monitor・Serverとも優先度「通常以上」で稼働）と内容が一致することを確認。GitHub Releaseは未公開。
