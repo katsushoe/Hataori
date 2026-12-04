@@ -58,6 +58,8 @@ internal static class Program
             }
             try
             {
+                if (ProcessPriority.TryRaise() is { } priorityError)
+                    errors.Warn("[Startup] Could not raise the process priority", priorityError);
                 var store = new MonitorSettingsStore(Path.Combine(MonitorSettingsStore.UserDirectory, "settings.json"));
                 MonitorSettings settings;
                 try { settings = store.Load(defaultLanguage); }

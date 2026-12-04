@@ -226,6 +226,11 @@ try
 
     var app = builder.Build();
     fatalLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Hataori.Server.Fatal");
+    if (ProcessPriority.TryRaise() is { } priorityError)
+    {
+        fatalLogger.LogWarning(priorityError, "[Startup] Could not raise the process priority; continuing at the current priority");
+    }
+
     app.UseHostFiltering();
     app.MapMcp(startupOptions.McpPath);
     // トレイの状態ランプが使う軽量な死活確認。DBや外部接続には触れない。

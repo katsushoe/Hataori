@@ -59,6 +59,10 @@ String; values `ja-JP` (Japanese) or `en-US` (English), omitted key defaults to 
 
 If the file cannot be read or validated, Monitor preserves it, reports the error, and uses defaults with automatic updates disabled for that launch. Open Settings and Save to replace the invalid file. Invalid values or failed writes leave the previous settings unchanged.
 
+### Process priority
+
+Monitor and Server raise their own priority to Windows "Above normal" at startup so that they keep responding when the whole PC is short of CPU. There is no setting for this. Agents started by Server (Codex, Claude Code) stay at "Normal". If the priority cannot be changed, a warning is logged and the process continues.
+
 ### Tray "MCP server" menu
 
 The tray menu's **MCP server** submenu contains a status row with a lamp, **Check status**, **Start**, and **Stop**; the lamp is also shown on the **MCP server** item. Status comes from `http://<host>:<port>/health` built from `server.mcpHost`/`server.mcpPort` with a 2-second timeout (`http://127.0.0.1:45440/health` when the setting is unreadable or not loopback), and is rechecked each time the submenu opens.
