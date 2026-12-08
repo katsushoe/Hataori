@@ -30,8 +30,8 @@ internal sealed class McpTrayIcons : IDisposable
 
     /// <summary>
     /// 元のアイコンを描き、右下に白い縁取りの付いた色付きの丸を重ねます。
-    /// 小さいトレイアイコンでも見分けられるよう、直径はアイコン幅の半分とし、色の部分は
-    /// グラデーションで塗って濃い色の縁線で囲みます（Itoguruma・Kotodamaのランプと同じ大きさ）。
+    /// Yosuga・Moyai・Kugutsu・Kotodamaのトレイと同じ描き方で、直径はアイコン幅の半分（最小7px）、
+    /// 白い縁の幅は直径の1/7（最小1px）、内側は状態色の単色で塗ります。
     /// </summary>
     internal static Icon WithBadge(Icon plain, Color color)
     {
@@ -44,18 +44,15 @@ internal sealed class McpTrayIcons : IDisposable
             graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
             graphics.PixelOffsetMode = PixelOffsetMode.Half;
             graphics.DrawIcon(plain, new Rectangle(Point.Empty, size));
+            // ランプは他製品と同じ既定の画素位置で描く。
+            graphics.PixelOffsetMode = PixelOffsetMode.Default;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             var diameter = BadgeDiameter(size);
             var badge = new RectangleF(size.Width - diameter, size.Height - diameter, diameter, diameter);
             using (var ring = new SolidBrush(Color.White)) graphics.FillEllipse(ring, badge);
             var inset = Math.Max(1F, diameter / 7F);
             badge.Inflate(-inset, -inset);
-            using (var fill = new LinearGradientBrush(badge, McpStatusLed.Lighten(color, 0.5F), McpStatusLed.Darken(color, 0.1F), LinearGradientMode.Vertical))
-            {
-                graphics.FillEllipse(fill, badge);
-            }
-
-            using (var edge = new Pen(McpStatusLed.Darken(color, 0.45F), 1F)) graphics.DrawEllipse(edge, badge);
+            using (var fill = new SolidBrush(color)) graphics.FillEllipse(fill, badge);
         }
 
         var handle = bitmap.GetHicon();
