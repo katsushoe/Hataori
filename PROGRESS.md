@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.08: 15:17に残作業を再確認。記録commitをpushし、`develop`は`origin/develop`と一致（`86944f1`）。`releases/latest`は`v3.2.17.0`、Monitor・Serverは13:30の起動から稼働し`/health` ok・`doctor` healthy、15:13以降の警告・エラーは0件。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.08: 15:13に残作業を再確認。`develop`は`origin/develop`より1件先行（`6c7563c`、14:23の確認記録が未push）、`releases/latest`は`v3.2.17.0`、インストール済みアプリの登録は3.2.17.0の1件、Monitor・Serverは13:30の起動から優先度「通常以上」で稼働し`/health` ok・`doctor` healthy。14:23以降のServer・Monitorの警告・エラーは0件。トレイランプの描き方をYosuga・Moyai・Kugutsu・Kotodamaと同じ単色にする依頼は3.2.16.0（`4638d70`）で取り込み済みで、検証用に作った一時作業フォルダーは削除した。残作業は未pushの記録commitのpush 1件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.08: 14:23に残作業を再確認。`develop`は`origin/develop`と一致（`5017960`）、`releases/latest`は`v3.2.17.0`、Monitor・Serverは13:30の起動から3.2.17.0・優先度「通常以上」で稼働し`doctor` healthy。14:00以降のServerの警告・エラーは0件、13:30以降のMonitorの警告・エラーも0件。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.08: 3.2.17.0をGitHub Releaseとして公開（ユーザーご本人の承認）。検証記録`docs/validation/2026-12-08-installer-3.2.17.0.md`を追加し、PR #23で`develop`を`main`へ反映（1回目は必須チェック`validate`の実行中で拒否、成功後に再実行してmerge、merge commit `4dc30bb`）、タグ`v3.2.17.0`を作成し、Release `473264156`に導入・確認済みと同じMSI（SHA-256 `ca545fd7…99aa`、未署名）を添付。`releases/latest`が`v3.2.17.0`を返し、MSIのURLが`/download/v3.2.17.0/`、APIのダイジェストが一致することを確認。残作業は0件。
