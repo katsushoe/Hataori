@@ -75,7 +75,7 @@ The tray menu's **MCP server** submenu contains a status row with a lamp, **Chec
 | Stopped | No process and no Health response | Gray RGB(150,150,150) |
 | Unknown | Not checked yet | Gray |
 
-The notification-area icon also shows a lamp (circle) of the same color at its bottom-right corner (no lamp while the state is unknown). Including its white ring, the lamp's diameter is half the icon width (8 px on a 16 px icon); the colored part has a top-lit gradient and a dark outline.
+The notification-area icon also shows a lamp (circle) of the same color at its bottom-right corner (no lamp while the state is unknown). Including its white ring, the lamp's diameter is half the icon width (8 px on a 16 px icon); the white ring is one seventh of the diameter (at least 1 px) and the inside is filled with the solid state color (the same drawing as the Yosuga, Moyai, Kugutsu, and Kotodama trays).
 
 **Start** is disabled while running; it starts Server and polls Health every 0.5 seconds for up to 20 seconds. **Stop** is disabled while stopped; after confirmation it requests a graceful shutdown and forcibly ends the process after 10 seconds. Stopping disconnects every Codex and Claude Code session that uses Hataori until Server starts again. Start and Stop are available only when Monitor started Server.
 ## Main Settings
@@ -415,6 +415,7 @@ Children: [`enabled`](#fileloggingenabled), [`directoryPath`](#fileloggingdirect
 - Type/required: .NET log-level string enum, required.
 - Default: `Information`.
 - Values: `Trace`, `Debug`, `Information`, `Warning`, `Error`, and `Critical`; `None` is rejected.
+- Exception: ASP.NET Core (category `Microsoft.AspNetCore`) records only warnings and above regardless of this value. Monitor calls `/health` every 3 seconds, so per-request information logs would make the log grow large. MCP request handling is still logged by the MCP server.
 - Example: `"minimumLevel": "Information"`.
 
 #### `fileLogging.retentionDays`
