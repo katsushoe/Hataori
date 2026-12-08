@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.09: 01:31に残作業を再確認。記録commitをpushし、`develop`は`origin/develop`と一致（`79b6766`）。`releases/latest`は`v3.2.17.0`、Monitor・Serverは2026.12.08 13:30の起動から稼働し`/health` ok・`doctor` healthy。01:24以降はServerの遅い要求1件（01:30、2.2秒）のみで、エラー0件、Monitorの警告・エラー0件。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.09: 01:24に残作業を再確認。`develop`は`origin/develop`より2件先行（`4dfd47d`・`0dd957f`、19:07と00:17の確認記録が未push）、`releases/latest`は`v3.2.17.0`、Monitor・Serverは2026.12.08 13:30の起動から3.2.17.0・優先度「通常以上」で稼働し`/health` ok・`doctor` healthy。00:17以降、Serverの遅い要求8件（00:41に5.7秒・6.2秒、他は1.3～2.6秒）、00:41:48にMonitorの待ち時間切れによる`Pipe is broken`エラー1件。Monitorは00:41に警告2件（いずれも1回で回復）、エラー0件。Control Pipeの遅延は2026.12.08にユーザーご本人の判断で完了としており、Monitorのエラーは出ていないため残作業には戻さない。残作業は未pushの記録commitのpush 1件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.09: 00:17に残作業を再確認。`develop`は`origin/develop`より1件先行（`4dfd47d`、19:07の確認記録が未push）、`releases/latest`は`v3.2.17.0`、Monitor・Serverは2026.12.08 13:30の起動から3.2.17.0・優先度「通常以上」で稼働し`doctor` healthy。19:07以降のServerの警告・エラー29件はすべて2026.12.08 20:53～20:54のItoguruma接続失敗（接続拒否、再接続上限到達後は縮退運転で再試行）で、20:54:43にItoguruma 0.3.58へ再接続した。Itoguruma側の停止・更新によるもので、Hataoriの不具合ではない。Control Pipeの遅い要求0件、Monitorの警告・エラー0件。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.08: 19:07に残作業を再確認。`develop`は`origin/develop`と一致（`22afdd2`）、`releases/latest`は`v3.2.17.0`、Monitor・Serverは13:30の起動から3.2.17.0・優先度「通常以上」で稼働し`doctor` healthy。14:23以降のServerの警告はControl Pipeの遅い要求1件（15:30、1.5秒）、エラー0件、Monitorの警告・エラー0件。同期間のServerログの増加は約100KB（約4.7時間、3.2.16.0以前は1日約30MB）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
