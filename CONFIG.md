@@ -415,6 +415,7 @@ Children: [`enabled`](#fileloggingenabled), [`directoryPath`](#fileloggingdirect
 - Type/required: .NET log-level string enum, required.
 - Default: `Information`.
 - Values: `Trace`, `Debug`, `Information`, `Warning`, `Error`, and `Critical`; `None` is rejected.
+- Exception: ASP.NET Core (category `Microsoft.AspNetCore`) records only warnings and above regardless of this value. Monitor calls `/health` every 3 seconds, so per-request information logs would make the log grow large. MCP request handling is still logged by the MCP server.
 - Example: `"minimumLevel": "Information"`.
 
 #### `fileLogging.retentionDays`

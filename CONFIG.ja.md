@@ -411,6 +411,7 @@ Hataoriには名前付きprofile fileがありません。通常file path、環�
 - 型/必須: .NET log level string enum、必須。
 - 既定値: `Information`。
 - 全値: `Trace`、`Debug`、`Information`、`Warning`、`Error`、`Critical`。`None`は拒否します。
+- 例外: ASP.NET Core（分類 `Microsoft.AspNetCore`）は、この値にかかわらず警告以上だけを記録します。Monitorが3秒ごとに`/health`を呼ぶため、要求ごとの情報ログを残すとログが大きくなるからです。MCP要求の処理はMCPサーバー側のログに残ります。
 - 例: `"minimumLevel": "Information"`。
 
 #### `fileLogging.retentionDays`

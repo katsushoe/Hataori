@@ -53,6 +53,8 @@ try
         builder.Logging.AddProvider(new FileLoggerProvider(startupFileLogOptions, layout.RootPath));
     }
 
+    builder.Logging.AddServerLogFilters();
+
     var startupOptions = builder.Configuration.GetRequiredSection(ServerOptions.SectionName).Get<ServerOptions>()
         ?? throw new InvalidOperationException(DisplayLanguage.Text("Server設定がありません。", "Server configuration is missing."));
     builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Parse(startupOptions.McpHost), startupOptions.McpPort));
