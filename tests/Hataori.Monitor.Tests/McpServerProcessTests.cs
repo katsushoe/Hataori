@@ -160,6 +160,43 @@ public sealed class McpServerProcessTests : IDisposable
         Assert.True(timer.Elapsed >= TimeSpan.FromSeconds(9), $"forced stop happened after {timer.Elapsed}");
     }
 
+    [Fact]
+    public void Session_end_stop_waits_for_graceful_exit()
+    {
+        using var host = new UserServerProcess();
+        host.Start(_layout);
+        Assert.Single(ServerProcessIds());
+
+        Assert.True(host.StopForSessionEnd(TimeSpan.FromSeconds(4)));
+
+        Assert.False(host.IsRunning);
+        Assert.Empty(ServerProcessIds());
+        Assert.True(host.StopForSessionEnd(TimeSpan.FromSeconds(1)));
+    }
+
+    [Fact]
+    public void Session_end_stop_returns_false_when_server_ignores_the_request()
+    {
+        Environment.SetEnvironmentVariable("HATAORI_STUB_IGNORE_STDIN", "1");
+        using var host = new UserServerProcess();
+        host.Start(_layout);
+        var timer = Stopwatch.StartNew();
+
+        Assert.False(host.StopForSessionEnd(TimeSpan.FromSeconds(1)));
+
+        Assert.True(timer.Elapsed >= TimeSpan.FromMilliseconds(900), $"returned after {timer.Elapsed}");
+        Assert.True(timer.Elapsed < TimeSpan.FromSeconds(5), $"returned after {timer.Elapsed}");
+        Assert.True(host.IsRunning);
+    }
+
+    [Fact]
+    public void Monitor_shutdown_order_is_raised_above_the_application_default()
+    {
+        Assert.Null(SessionShutdownOrder.TryRaise());
+        Assert.Equal(SessionShutdownOrder.MonitorLevel, SessionShutdownOrder.CurrentLevel());
+        Assert.True(SessionShutdownOrder.MonitorLevel > 0x280u);
+    }
+
     public void Dispose()
     {
         Environment.SetEnvironmentVariable("HATAORI_STUB_PORT", null);
