@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.09: Windows Update再起動時に停止記録がない件を調査。事実: 16:29:18にWindows Update（MoUsoCoreWorker）が再起動を開始し、Serverログは16:29:23で途切れ、通常の停止で記録される`Application is shutting down...`がない。Monitorは通常の終了でも記録を残さない（2026.12.08 13:30の導入時の停止も記録なし）ため、Monitorログに記録がないことは手がかりにならない。16:45の起動時の復旧処理は失敗run・失敗message・無効sessionがすべて0件で、データの破損や取り残しは見つからなかった。コード: MonitorはWindowsの終了による`FormClosing`（`CloseReason.WindowsShutDown`）ではServerを停止せず（`UserClosing`の場合だけ停止を待つ）、終了時の破棄でServerの標準入力を閉じるだけで終了を待たない。Serverは標準入力が閉じると停止を始める。WindowsのHandlerRoutineの説明では、対話型のコンソールアプリケーションはログオフ時に終了させられ、`CTRL_LOGOFF_EVENT`・`CTRL_SHUTDOWN_EVENT`はサービスだけが受け取る。推定: ログオフ時にWindowsがServerを終了させ、Monitorからの停止要求が届く前か停止処理の途中で終わった（再現による確認はしていない）。ファイルログはチャネル経由で即時に書き出すため、ログの書き残しが原因の可能性は低い。修正案は、Monitorがログオフ・シャットダウンの通知を受けた時点でServerを停止させ、Windowsの待ち時間（既定5秒）内に終了を待つこと。残作業は1件。
 - 2026.12.09: 22:04に残作業を再確認。`develop`は`origin/develop`と一致（`8e33fcb`）、`releases/latest`は`v3.2.17.0`。16:29:18にWindows Update（MoUsoCoreWorker）がPCの再起動を開始し、16:35に再起動。Monitor・Serverはログオン後の16:45に自動で起動し、3.2.17.0・優先度「通常以上」で稼働、`doctor` healthy。一方、再起動前のServerログは16:29:23のItoguruma接続失敗（Itogurumaの停止によるもの）が最後で、通常の停止で記録される`Application is shutting down...`がなく、Monitorログにも停止の記録がない。Windowsの再起動時にServerが正常停止の手順を通らずに終了した可能性があり、原因は未確認のため残作業へ追加。01:31以降のその他の記録は、Control Pipeの遅い要求4件（最大2.1秒）、Monitorの警告1件（09:47、1回で回復）、`task_get`に存在しないTask IDが渡されたエラー1件（外部の呼び出し元）、MCPクライアントの`resources/list`等の要求に対する未対応の警告（Hataoriはresourcesを提供していない）。残作業は1件。進捗率は、不具合かどうかが未確定のため全体100%、Phase 1 100%で据え置き。
 - 2026.12.09: 01:31に残作業を再確認。記録commitをpushし、`develop`は`origin/develop`と一致（`79b6766`）。`releases/latest`は`v3.2.17.0`、Monitor・Serverは2026.12.08 13:30の起動から稼働し`/health` ok・`doctor` healthy。01:24以降はServerの遅い要求1件（01:30、2.2秒）のみで、エラー0件、Monitorの警告・エラー0件。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.09: 01:24に残作業を再確認。`develop`は`origin/develop`より2件先行（`4dfd47d`・`0dd957f`、19:07と00:17の確認記録が未push）、`releases/latest`は`v3.2.17.0`、Monitor・Serverは2026.12.08 13:30の起動から3.2.17.0・優先度「通常以上」で稼働し`/health` ok・`doctor` healthy。00:17以降、Serverの遅い要求8件（00:41に5.7秒・6.2秒、他は1.3～2.6秒）、00:41:48にMonitorの待ち時間切れによる`Pipe is broken`エラー1件。Monitorは00:41に警告2件（いずれも1回で回復）、エラー0件。Control Pipeの遅延は2026.12.08にユーザーご本人の判断で完了としており、Monitorのエラーは出ていないため残作業には戻さない。残作業は未pushの記録commitのpush 1件。進捗率は全体100%、Phase 1 100%で据え置き。
@@ -230,7 +231,7 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.12.09: `E:\Hataori`は3.2.17.0で稼働中（2026.12.09 16:45にWindows Update後のログオンで自動起動、`doctor` healthy）。残作業は次のとおりです。
 
-1. Windowsの再起動時（2026.12.09 16:29、Windows Updateによる再起動）に、Serverが`Application is shutting down...`を記録せずに終了し、Monitorにも停止の記録がなかった原因を確認する。Monitorがログオフ・シャットダウンを受けてServerを正常停止させているか、記録がファイルへ書き出される前に終了しているかを切り分け、必要なら修正する。
+1. Windowsのログオフ・再起動時に、Serverが正常停止の手順を通らずに終了する問題を直す（2026.12.09 22:30に調査済み、修正は未着手）。Monitorがログオフ・シャットダウンの通知を受けた時点でServerの標準入力を閉じ、Windowsの待ち時間（既定5秒）内に終了を待つ案が有力。効果の確認には実際のログオフか再起動が必要。
 
 （完了 2026.12.08、ユーザーご本人の承認）3.2.17.0（ファイルログの書き込み失敗後の再開、トレイランプの描き方の統一、ASP.NET Coreの情報ログ抑制を含む）をGitHub Release `v3.2.17.0`（Release ID `473264156`）として公開。`releases/latest`は`v3.2.17.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 
