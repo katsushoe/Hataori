@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.10: 23:45に残作業を再確認。23:20のWindows再起動（スタートメニューからのユーザー操作、イベントID 1074・6006の正常終了）で、3.2.18.0の修正の効果を確認。Monitorログに`[Session] Windows session is ending; Server stopped in 202 ms`（23:20:13.420）、Serverログに`Application is shutting down...`（23:20:13.216）と`[停止][ControlPipe] Hataori Serverを停止しました`が残った。23:30にMonitor・Serverが3.2.18.0で起動し`/health` ok。起動直後（23:30:24）にControl Pipeの遅い要求1件（1.0秒）と`Pipe is broken`のエラー1件があり、原因は未確認。`develop`は`origin/develop`と一致（`bef1099`）。残作業は3.2.18.0のGitHub Release公開1件（ユーザーご本人の承認待ち）。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.10: 03:50に残作業を再確認。`develop`は`origin/develop`より1件先行（`01b79e3`、03:07の確認記録が未push）、`releases/latest`は`v3.2.17.0`。Monitor・Serverは2026.12.09 23:04の起動から3.2.18.0・優先度「通常以上」で稼働し`/health` ok・`doctor` healthy、03:07以降の警告・エラーは0件。PCの最終起動は2026.12.09 16:35のままで、ログオフ・再起動での確認はまだできない。残作業は、実際のログオフ・再起動での効果確認と、3.2.18.0のGitHub Release公開の2件で変更なし。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.10: 03:07に残作業を再確認。`develop`は`origin/develop`と一致（`9a994fb`）、Monitor・Serverは2026.12.09 23:04の起動から3.2.18.0で稼働し`doctor` healthy、2026.12.10のServerログの警告・エラーは0件。PCの最終起動は2026.12.09 16:35のままで、3.2.18.0導入後のログオフ・再起動はまだない。このセッションではGithubieのMCP接続が時間切れで使えない（Release公開時に再確認が必要）。残作業は、実際のログオフ・再起動での効果確認と、3.2.18.0のGitHub Release公開の2件で変更なし。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.09: 23:09に残作業を再確認。`develop`は`origin/develop`と一致（`5e56d3d`）、`releases/latest`は`v3.2.17.0`（3.2.18.0は未公開）。Monitor・Serverは23:04の起動から3.2.18.0・優先度「通常以上」で稼働し`/health` ok・`doctor` healthy、起動後の警告・エラーは0件。PCの最終起動は16:35で、3.2.18.0導入後のログオフ・再起動はまだない。残作業は、実際のログオフ・再起動での効果確認と、3.2.18.0のGitHub Release公開の2件。進捗率は全体100%、Phase 1 100%で据え置き。
@@ -235,8 +236,8 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.12.09: `E:\Hataori`は3.2.18.0（ログオフ・シャットダウン時のServerの正常停止を追加）で稼働中（2026.12.09 23:04起動、`doctor` healthy）。残作業は次のとおりです。
 
-1. 3.2.18.0の修正の効果を、実際のWindowsのログオフか再起動で確認する。成功すれば、Serverログに`Application is shutting down...`、Monitorログに`[Session] Windows session is ending; Server stopped in …`が残る。
-2. 3.2.18.0をGitHub Releaseとして公開する（ユーザーご本人の承認が必要。1の確認後が望ましい）。
+（完了 2026.12.10）3.2.18.0の修正の効果を、23:20の実際のWindows再起動で確認した（MonitorがServerを202ミリ秒で正常停止）。
+1. 3.2.18.0をGitHub Releaseとして公開する（ユーザーご本人の承認が必要）。
 
 （完了 2026.12.08、ユーザーご本人の承認）3.2.17.0（ファイルログの書き込み失敗後の再開、トレイランプの描き方の統一、ASP.NET Coreの情報ログ抑制を含む）をGitHub Release `v3.2.17.0`（Release ID `473264156`）として公開。`releases/latest`は`v3.2.17.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 
