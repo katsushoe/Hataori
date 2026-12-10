@@ -1,8 +1,9 @@
 # PROGRESS.md Version
-2026.12.10
+2026.12.11
 
 # 変更履歴
 
+- 2026.12.11: 3.2.18.0をGitHub Releaseとして公開（ユーザーご本人の承認）。検証記録`docs/validation/2026-12-11-installer-3.2.18.0.md`を追加（`a63e024`）し、PR #24で`develop`を`main`へ反映（ユーザーご本人がmerge、merge commit `94e9253`）、タグ`v3.2.18.0`を`94e9253`へ作成し、Release `476926590`に導入・確認済みと同じMSI（SHA-256 `721428bb…8c06`、未署名）を添付。`releases/latest`が`v3.2.18.0`を返し、MSIのURLが`/download/v3.2.18.0/`、APIのダイジェストが一致することを確認。残作業は0件。
 - 2026.12.10: 23:45に残作業を再確認。23:20のWindows再起動（スタートメニューからのユーザー操作、イベントID 1074・6006の正常終了）で、3.2.18.0の修正の効果を確認。Monitorログに`[Session] Windows session is ending; Server stopped in 202 ms`（23:20:13.420）、Serverログに`Application is shutting down...`（23:20:13.216）と`[停止][ControlPipe] Hataori Serverを停止しました`が残った。23:30にMonitor・Serverが3.2.18.0で起動し`/health` ok。起動直後（23:30:24）にControl Pipeの遅い要求1件（1.0秒）と`Pipe is broken`のエラー1件があり、原因は未確認。`develop`は`origin/develop`と一致（`bef1099`）。残作業は3.2.18.0のGitHub Release公開1件（ユーザーご本人の承認待ち）。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.10: 03:50に残作業を再確認。`develop`は`origin/develop`より1件先行（`01b79e3`、03:07の確認記録が未push）、`releases/latest`は`v3.2.17.0`。Monitor・Serverは2026.12.09 23:04の起動から3.2.18.0・優先度「通常以上」で稼働し`/health` ok・`doctor` healthy、03:07以降の警告・エラーは0件。PCの最終起動は2026.12.09 16:35のままで、ログオフ・再起動での確認はまだできない。残作業は、実際のログオフ・再起動での効果確認と、3.2.18.0のGitHub Release公開の2件で変更なし。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.10: 03:07に残作業を再確認。`develop`は`origin/develop`と一致（`9a994fb`）、Monitor・Serverは2026.12.09 23:04の起動から3.2.18.0で稼働し`doctor` healthy、2026.12.10のServerログの警告・エラーは0件。PCの最終起動は2026.12.09 16:35のままで、3.2.18.0導入後のログオフ・再起動はまだない。このセッションではGithubieのMCP接続が時間切れで使えない（Release公開時に再確認が必要）。残作業は、実際のログオフ・再起動での効果確認と、3.2.18.0のGitHub Release公開の2件で変更なし。進捗率は全体100%、Phase 1 100%で据え置き。
@@ -234,10 +235,12 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.11.24: 機織り機の正面図を描いたアプリアイコン（`assets/icon`）をMonitorのexe・ウィンドウ・トレイとMSIの「アプリ」一覧表示へ組み込み、通知領域での表示を目視確認しました。ユーザー単位版3.2.1.0の変更（`f780acf`）と、Itoguruma 0.3.44の登録・リースAPI対応（3.2.2.0、`5be9a29`）をcommitし、`develop`へpush済みです。2026.11.25時点で`E:\Hataori`は3.2.3.0で稼働し、`doctor` healthy、Itoguruma 0.3.45への接続と受信・ACKを確認済みです。HataoriはMoyaiとGithubieへ登録済みで、2026.11.25からMoyai経由のGit操作が再び使えています（2026.11.24はGithubie 2.2.2.0更新後の固定ハッシュ値不一致のためGithubie経由）。
 
-2026.12.09: `E:\Hataori`は3.2.18.0（ログオフ・シャットダウン時のServerの正常停止を追加）で稼働中（2026.12.09 23:04起動、`doctor` healthy）。残作業は次のとおりです。
+2026.12.11: `E:\Hataori`は3.2.18.0（ログオフ・シャットダウン時のServerの正常停止を追加）で稼働中（2026.12.10 23:30起動）。GitHub Release `v3.2.18.0`を公開済みです。
 
+残作業はありません（2026.12.11時点）。
+
+（完了 2026.12.11、ユーザーご本人の承認）3.2.18.0をGitHub Release `v3.2.18.0`（Release ID `476926590`）として公開。`releases/latest`は`v3.2.18.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 （完了 2026.12.10）3.2.18.0の修正の効果を、23:20の実際のWindows再起動で確認した（MonitorがServerを202ミリ秒で正常停止）。
-1. 3.2.18.0をGitHub Releaseとして公開する（ユーザーご本人の承認が必要）。
 
 （完了 2026.12.08、ユーザーご本人の承認）3.2.17.0（ファイルログの書き込み失敗後の再開、トレイランプの描き方の統一、ASP.NET Coreの情報ログ抑制を含む）をGitHub Release `v3.2.17.0`（Release ID `473264156`）として公開。`releases/latest`は`v3.2.17.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 
