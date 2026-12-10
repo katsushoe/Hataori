@@ -66,6 +66,71 @@ public sealed class MonitorFormTests
     }
 
     [Fact]
+    public void Session_end_message_stops_owned_server_once_and_logs_the_result()
+    {
+        RunOnSta(() =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "hataori-monitor-tests", "session-end-" + Guid.NewGuid().ToString("N"));
+            var logger = new MonitorFileLogger(directory);
+            var host = new FakeServerHost();
+            using var form = new MonitorForm("test-pipe", new FakeMonitorControlClient(Snapshot("active")), new MonitorErrorHandler(logger), new FakeMonitorDialogs());
+            form.ConfigureHost(host, startInTray: false);
+            form.CreateControl();
+            var handle = form.Handle;
+
+            // WM_QUERYENDSESSIONの時点ではまだ取り消される可能性があるため、Serverは止めない。
+            SendMessage(handle, 0x0011, IntPtr.Zero, IntPtr.Zero);
+            Assert.Empty(host.SessionEndStops);
+            // WM_ENDSESSIONでwParamがFALSE（セッション終了の取り消し）なら止めない。
+            SendMessage(handle, 0x0016, IntPtr.Zero, IntPtr.Zero);
+            Assert.Empty(host.SessionEndStops);
+
+            SendMessage(handle, 0x0016, new IntPtr(1), IntPtr.Zero);
+            SendMessage(handle, 0x0016, new IntPtr(1), IntPtr.Zero);
+
+            Assert.Equal([MonitorForm.SessionEndStopTimeout], host.SessionEndStops);
+            Assert.False(host.IsRunning);
+            Assert.True(MonitorForm.SessionEndStopTimeout < TimeSpan.FromSeconds(5));
+            Assert.Contains(File.ReadAllLines(logger.LogPath), line => line.Contains("Server stopped in", StringComparison.Ordinal));
+            Directory.Delete(directory, recursive: true);
+        });
+    }
+
+    [Fact]
+    public void Session_end_records_when_server_does_not_stop_in_time()
+    {
+        RunOnSta(() =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "hataori-monitor-tests", "session-end-slow-" + Guid.NewGuid().ToString("N"));
+            var logger = new MonitorFileLogger(directory);
+            var host = new FakeServerHost { StopsWithinSessionEnd = false };
+            using var form = new MonitorForm("test-pipe", new FakeMonitorControlClient(Snapshot("active")), new MonitorErrorHandler(logger), new FakeMonitorDialogs());
+            form.ConfigureHost(host, startInTray: false);
+
+            form.StopServerForSessionEnd();
+
+            Assert.Single(host.SessionEndStops);
+            Assert.Contains(File.ReadAllLines(logger.LogPath), line => line.Contains("did not stop within", StringComparison.Ordinal));
+            Directory.Delete(directory, recursive: true);
+        });
+    }
+
+    [Fact]
+    public void Session_end_without_owned_server_does_not_fail()
+    {
+        RunOnSta(() =>
+        {
+            using var form = CreateForm(new FakeMonitorControlClient(Snapshot("active")), new FakeMonitorDialogs());
+            form.ConfigureHost(null, startInTray: false);
+
+            form.StopServerForSessionEnd();
+        });
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
+    [Fact]
     public void Selection_enables_cancellation_only_for_cancellable_states()
     {
         RunOnStaAsync(async () =>
@@ -645,6 +710,16 @@ public sealed class MonitorFormTests
         {
             Restarts++;
             return Pending?.Task ?? Task.CompletedTask;
+        }
+
+        public bool StopsWithinSessionEnd { get; init; } = true;
+        public List<TimeSpan> SessionEndStops { get; } = [];
+
+        public bool StopForSessionEnd(TimeSpan timeout)
+        {
+            SessionEndStops.Add(timeout);
+            if (StopsWithinSessionEnd) Running = false;
+            return StopsWithinSessionEnd;
         }
     }
 }

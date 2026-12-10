@@ -63,6 +63,10 @@ If the file cannot be read or validated, Monitor preserves it, reports the error
 
 Monitor and Server raise their own priority to Windows "Above normal" at startup so that they keep responding when the whole PC is short of CPU. There is no setting for this. Agents started by Server (Codex, Claude Code) stay at "Normal". If the priority cannot be changed, a warning is logged and the process continues.
 
+### Stopping at sign-out and shutdown
+
+Monitor raises its own shutdown order above the default at startup so that Windows notifies it before Server when the user signs out, restarts, or shuts down. When the session end is confirmed (`WM_ENDSESSION`), Monitor asks the Server it started to exit gracefully and waits up to 4 seconds, shorter than the Windows wait time (5 seconds by default). The result is written to the Monitor log as "Server stopped in …" or "Server did not stop within …". Server is not stopped when the sign-out is cancelled. There is no setting for this.
+
 ### Tray "MCP server" menu
 
 The tray menu's **MCP server** submenu contains a status row with a lamp, **Check status**, **Start**, and **Stop**; the lamp is also shown on the **MCP server** item. Status comes from `http://<host>:<port>/health` built from `server.mcpHost`/`server.mcpPort` with a 2-second timeout (`http://127.0.0.1:45440/health` when the setting is unreadable or not loopback), and is rechecked each time the submenu opens.

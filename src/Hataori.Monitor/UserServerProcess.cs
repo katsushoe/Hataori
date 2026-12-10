@@ -14,6 +14,12 @@ internal interface IMonitorServerHost
     Task StopAsync();
 
     Task RestartAsync();
+
+    /// <summary>
+    /// Windowsのログオフ・シャットダウン時に、Serverへ正常終了を求めて指定時間だけ同期的に待ちます。
+    /// 停止済みか時間内に終了した場合はtrueを返します。
+    /// </summary>
+    bool StopForSessionEnd(TimeSpan timeout);
 }
 
 /// <summary>同じユーザーで起動したServerを、Monitorの稼働期間に合わせて停止します。</summary>
@@ -68,6 +74,15 @@ internal sealed class UserServerProcess : IMonitorServerHost, IDisposable
         {
             throw new TimeoutException($"Hataori Server did not stop within {StopTimeout.TotalSeconds:0} seconds.");
         }
+    }
+
+    /// <inheritdoc />
+    public bool StopForSessionEnd(TimeSpan timeout)
+    {
+        if (!IsRunning) return true;
+        try { _process!.StandardInput.Close(); }
+        catch (IOException) { /* 既に閉じている場合も終了待ちを続ける。 */ }
+        return _process!.WaitForExit(timeout);
     }
 
     /// <summary>Serverを正常停止してから同じ配置で起動し直します。停止できない場合は起動しません。</summary>

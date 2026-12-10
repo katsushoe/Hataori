@@ -63,6 +63,10 @@ stringで、`ja-JP`（日本語）または`en-US`（英語）、キー省略時
 
 PC全体のCPUが混雑していても応答できるよう、MonitorとServerは起動時に自分の優先度をWindowsの「通常以上」へ上げます。設定項目はありません。Serverが起動するAgent（Codex、Claude Code）は「通常」のままです。優先度を変更できない場合は警告をログへ記録し、そのまま動作します。
 
+### ログオフ・シャットダウン時の停止
+
+Windowsのログオフ・再起動・シャットダウンでは、MonitorがServerより先に終了の通知を受けるよう、起動時に自分の終了順位を既定より上げます。終了が確定した時点（`WM_ENDSESSION`）で、Monitorが起動したServerに正常終了を求め、Windowsの待ち時間（既定5秒）より短い最大4秒だけ終了を待ちます。結果はMonitorログへ「Server stopped in …」または「Server did not stop within …」として記録します。ログオフが取り消された場合はServerを止めません。設定項目はありません。
+
 ### トレイの「MCPサーバー」メニュー
 
 トレイメニューの **MCPサーバー** に、状態行（ランプ付き）、**状態を確認**、**起動**、**停止** があります。ランプは **MCPサーバー** 項目にも表示します。状態は `server.mcpHost`／`server.mcpPort` から求めた `http://<host>:<port>/health` へタイムアウト2秒で問い合わせて判定します（設定が読めない、またはloopback以外なら `http://127.0.0.1:45440/health`）。サブメニューを開くたびに確認し直します。

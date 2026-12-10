@@ -60,6 +60,8 @@ internal static class Program
             {
                 if (ProcessPriority.TryRaise() is { } priorityError)
                     errors.Warn("[Startup] Could not raise the process priority", priorityError);
+                if (SessionShutdownOrder.TryRaise() is { } shutdownOrderError)
+                    errors.Warn("[Startup] Could not raise the shutdown order; Server may end before Monitor at logoff", shutdownOrderError);
                 var store = new MonitorSettingsStore(Path.Combine(MonitorSettingsStore.UserDirectory, "settings.json"));
                 MonitorSettings settings;
                 try { settings = store.Load(defaultLanguage); }
