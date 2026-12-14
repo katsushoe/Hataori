@@ -3,6 +3,9 @@
 
 # 変更履歴
 
+- 2026.12.14: 12:00に残作業を再確認。`develop`は`origin/develop`と一致（`9c4c7d1`、作業ツリーに2026.12.12 17:50の確認記録が未commitで残っていたため同時にcommit）。01:16のWindows終了時、MonitorがServerを455ミリ秒で停止し（3.2.18.0の終了時停止の3回目の実機確認）、01:27の起動後はMonitor・Serverとも3.2.18.0で稼働。2026.12.12 17:50以降、Serverの遅い要求11件（最大30.4秒、01:49:45、Windows起動から約22分後のMonitor向け処理）、Monitorはその時に3回連続のタイムアウトでエラー1件を記録し回復。2026.12.13 16:43にMonitorが`KeyNotFoundException`を1件記録したが、発生箇所はWindows Formsのツールチップ処理（`KeyboardToolTipStateMachine.Transition`）でHataoriのコードを含まず、Monitorは停止せず稼働を続けた。MCPツールのエラー8件（`list_projects`・`task_list_by_workspace`の必須引数の欠落等）とServerの`Pipe is broken`は呼び出し側の誤り・タイムアウト後の切断の記録。Serverのログは1日0.2～0.4MB。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
+- 2026.12.12: 17:50に残作業を再確認。14:43にKugutsuのMSIがWindowsを再起動し（MsiInstallerイベント1005）、Monitorログに`[Session] Windows session is ending; Server stopped in 2081 ms`が残った。3.2.18.0のWindows終了時の停止は2回目の実機確認。14:44の起動後、14:50にMonitorがログオン起動（`--startup`）し、Serverも14:51に起動して`/health` ok。12:12以降、Serverの遅い要求11件（最大7.9秒）、Monitorの警告3件（連続失敗は最大2回、エラー0件）。Serverの`Pipe is broken`はMonitorがタイムアウトで接続を切った後の記録で、起動直後にも出る。MCPツールのエラー（存在しないTaskの取得、終了済みTaskの更新、必須引数の欠落）は呼び出し側の誤り。14:46～14:48にWindowsのBlueScreen・LiveKernelEventの報告がありHataori以外の事象。`develop`は`origin/develop`と一致（`9c4c7d1`）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
+- 2026.12.12: 12:12に残作業を再確認。`develop`は`origin/develop`と一致（`9c4c7d1`）、Monitor・Serverは2026.12.11 16:35の起動から3.2.18.0で稼働し`/health` ok。2026.12.11 22:58以降、Serverの遅い要求13件（最大10.9秒、08:02:55）、Monitorは08:02:49にタイムアウト1回を警告として記録し6秒後に回復（エラー0件）。08:02の遅延と同じ時間帯（07:30～08:30）に、`E:`でファイルを開く処理が10秒以上待った記録が28件あり、ディスクの停止によるとみられる。MCPツールのエラー5件（存在しないTaskの取得、終了済みTaskの更新）は呼び出し側の誤りで、Hataoriの不具合ではない。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.11: 04:42に残作業を再確認。`develop`は`origin/develop`と一致（`cd1bd85`）、Monitor・Serverは2026.12.10 23:30の起動から3.2.18.0で稼働し`/health` ok。03:35～03:36にServerのMonitor向け処理が101秒止まり（`handle 101032 ms`）、Monitorは3回連続のタイムアウトでエラー1件を記録し、03:36:57に回復した。同時刻にNTFSが`E:`で、Everything.exeがボリューム全体の排他資源を30秒以上保持し、Everything.exeとfind.exeのファイルを開く処理がそれぞれ約103秒・102秒待ったことを記録（イベント147・157）。DBのある`E:`全体が止まったためで、Hataoriの不具合ではないと判断（Everythingがボリュームを専有した理由は未確認）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.11: 3.2.18.0をGitHub Releaseとして公開（ユーザーご本人の承認）。検証記録`docs/validation/2026-12-11-installer-3.2.18.0.md`を追加（`a63e024`）し、PR #24で`develop`を`main`へ反映（ユーザーご本人がmerge、merge commit `94e9253`）、タグ`v3.2.18.0`を`94e9253`へ作成し、Release `476926590`に導入・確認済みと同じMSI（SHA-256 `721428bb…8c06`、未署名）を添付。`releases/latest`が`v3.2.18.0`を返し、MSIのURLが`/download/v3.2.18.0/`、APIのダイジェストが一致することを確認。残作業は0件。
 - 2026.12.10: 23:45に残作業を再確認。23:20のWindows再起動（スタートメニューからのユーザー操作、イベントID 1074・6006の正常終了）で、3.2.18.0の修正の効果を確認。Monitorログに`[Session] Windows session is ending; Server stopped in 202 ms`（23:20:13.420）、Serverログに`Application is shutting down...`（23:20:13.216）と`[停止][ControlPipe] Hataori Serverを停止しました`が残った。23:30にMonitor・Serverが3.2.18.0で起動し`/health` ok。起動直後（23:30:24）にControl Pipeの遅い要求1件（1.0秒）と`Pipe is broken`のエラー1件があり、原因は未確認。`develop`は`origin/develop`と一致（`bef1099`）。残作業は3.2.18.0のGitHub Release公開1件（ユーザーご本人の承認待ち）。進捗率は全体100%、Phase 1 100%で据え置き。
@@ -238,7 +241,7 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.12.11: `E:\Hataori`は3.2.18.0（ログオフ・シャットダウン時のServerの正常停止を追加）で稼働中（2026.12.10 23:30起動）。GitHub Release `v3.2.18.0`を公開済みです。
 
-残作業はありません（2026.12.11時点）。
+残作業はありません（2026.12.14時点）。
 
 （完了 2026.12.11、ユーザーご本人の承認）3.2.18.0をGitHub Release `v3.2.18.0`（Release ID `476926590`）として公開。`releases/latest`は`v3.2.18.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 （完了 2026.12.10）3.2.18.0の修正の効果を、23:20の実際のWindows再起動で確認した（MonitorがServerを202ミリ秒で正常停止）。
