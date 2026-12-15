@@ -3,6 +3,7 @@
 
 # 変更履歴
 
+- 2026.12.15: 15:03に残作業を再確認。`develop`は`origin/develop`と一致（`087890e`）、Monitor・Serverは2026.12.14 01:27の起動から3.2.18.0で稼働し、`doctor`の8項目すべて合格。2026.12.14 12:00以降、Serverの遅い要求7件（最大3.5秒）、Monitorの警告・エラー0件。Serverのエラー36件のうち35件は、2026.12.14 23:08～23:09にItoguruma Serverが再起動した間の接続拒否（再接続上限到達で縮退運転に入り、23:09:29に再接続）で、Itoguruma 0.3.59へ接続済み。残り1件は存在しないTaskの`task_get`（呼び出し側の誤り）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.14: 12:00に残作業を再確認。`develop`は`origin/develop`と一致（`9c4c7d1`、作業ツリーに2026.12.12 17:50の確認記録が未commitで残っていたため同時にcommit）。01:16のWindows終了時、MonitorがServerを455ミリ秒で停止し（3.2.18.0の終了時停止の3回目の実機確認）、01:27の起動後はMonitor・Serverとも3.2.18.0で稼働。2026.12.12 17:50以降、Serverの遅い要求11件（最大30.4秒、01:49:45、Windows起動から約22分後のMonitor向け処理）、Monitorはその時に3回連続のタイムアウトでエラー1件を記録し回復。2026.12.13 16:43にMonitorが`KeyNotFoundException`を1件記録したが、発生箇所はWindows Formsのツールチップ処理（`KeyboardToolTipStateMachine.Transition`）でHataoriのコードを含まず、Monitorは停止せず稼働を続けた。MCPツールのエラー8件（`list_projects`・`task_list_by_workspace`の必須引数の欠落等）とServerの`Pipe is broken`は呼び出し側の誤り・タイムアウト後の切断の記録。Serverのログは1日0.2～0.4MB。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.12: 17:50に残作業を再確認。14:43にKugutsuのMSIがWindowsを再起動し（MsiInstallerイベント1005）、Monitorログに`[Session] Windows session is ending; Server stopped in 2081 ms`が残った。3.2.18.0のWindows終了時の停止は2回目の実機確認。14:44の起動後、14:50にMonitorがログオン起動（`--startup`）し、Serverも14:51に起動して`/health` ok。12:12以降、Serverの遅い要求11件（最大7.9秒）、Monitorの警告3件（連続失敗は最大2回、エラー0件）。Serverの`Pipe is broken`はMonitorがタイムアウトで接続を切った後の記録で、起動直後にも出る。MCPツールのエラー（存在しないTaskの取得、終了済みTaskの更新、必須引数の欠落）は呼び出し側の誤り。14:46～14:48にWindowsのBlueScreen・LiveKernelEventの報告がありHataori以外の事象。`develop`は`origin/develop`と一致（`9c4c7d1`）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.12: 12:12に残作業を再確認。`develop`は`origin/develop`と一致（`9c4c7d1`）、Monitor・Serverは2026.12.11 16:35の起動から3.2.18.0で稼働し`/health` ok。2026.12.11 22:58以降、Serverの遅い要求13件（最大10.9秒、08:02:55）、Monitorは08:02:49にタイムアウト1回を警告として記録し6秒後に回復（エラー0件）。08:02の遅延と同じ時間帯（07:30～08:30）に、`E:`でファイルを開く処理が10秒以上待った記録が28件あり、ディスクの停止によるとみられる。MCPツールのエラー5件（存在しないTaskの取得、終了済みTaskの更新）は呼び出し側の誤りで、Hataoriの不具合ではない。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
@@ -241,7 +242,7 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.12.11: `E:\Hataori`は3.2.18.0（ログオフ・シャットダウン時のServerの正常停止を追加）で稼働中（2026.12.10 23:30起動）。GitHub Release `v3.2.18.0`を公開済みです。
 
-残作業はありません（2026.12.14時点）。
+残作業はありません（2026.12.15時点）。
 
 （完了 2026.12.11、ユーザーご本人の承認）3.2.18.0をGitHub Release `v3.2.18.0`（Release ID `476926590`）として公開。`releases/latest`は`v3.2.18.0`を返し、他の端末のMonitorも起動時に自動更新の対象になる。
 （完了 2026.12.10）3.2.18.0の修正の効果を、23:20の実際のWindows再起動で確認した（MonitorがServerを202ミリ秒で正常停止）。
