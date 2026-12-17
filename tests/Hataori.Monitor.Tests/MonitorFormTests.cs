@@ -7,6 +7,20 @@ namespace Hataori.Monitor.Tests;
 public sealed class MonitorFormTests
 {
     [Fact]
+    public void Automatic_tooltips_are_disabled_on_grids_and_tray_menus()
+    {
+        RunOnStaAsync(() =>
+        {
+            using var form = CreateForm(new FakeMonitorControlClient(Snapshot("active")), new FakeMonitorDialogs());
+
+            Assert.All(new[] { form.TaskGrid, form.AgentGrid, form.SessionGrid, form.RunGrid }, grid => Assert.False(grid.ShowCellToolTips));
+            Assert.False(form.TrayMenu.ShowItemToolTips);
+            Assert.All(form.TrayMenu.Items.OfType<ToolStripMenuItem>().Where(item => item.HasDropDownItems), item => Assert.False(item.DropDown.ShowItemToolTips));
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void RefreshSnapshot_updates_all_monitor_views_and_status()
     {
         RunOnStaAsync(async () =>
