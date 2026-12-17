@@ -126,8 +126,11 @@ partial class MonitorForm
         updateButton.AutoSize = true;
         updateButton.Click += UpdateButtonClick;
         trayMenu.Items.AddRange([openMenuItem, settingsMenuItem, restartServerMenuItem, mcpServerSeparatorTop, mcpServerMenuItem, mcpServerSeparatorBottom, exitMenuItem]);
+        // WinFormsのKeyboardToolTipStateMachineが未処理例外を出すため、自動ツールチップは使いません。
+        trayMenu.ShowItemToolTips = false;
         trayMenu.Opening += TrayMenuOpening;
         mcpServerMenuItem.DropDownItems.AddRange([mcpStatusLabel, mcpStatusSeparator, mcpCheckMenuItem, mcpStartMenuItem, mcpStopMenuItem]);
+        mcpServerMenuItem.DropDown.ShowItemToolTips = false;
         mcpServerMenuItem.DropDownOpening += McpServerMenuDropDownOpening;
         mcpCheckMenuItem.Click += McpCheckMenuItemClick;
         mcpStartMenuItem.Click += McpStartMenuItemClick;
@@ -193,7 +196,7 @@ partial class MonitorForm
 
     private static DataGridView CreateGrid()
     {
-        return new DataGridView { AllowUserToAddRows = false, AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, Dock = DockStyle.Fill, ReadOnly = true, RowHeadersVisible = false };
+        return new DataGridView { AllowUserToAddRows = false, AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, Dock = DockStyle.Fill, ReadOnly = true, RowHeadersVisible = false, ShowCellToolTips = false };
     }
 
     private void AddStatusRow(string name, Label value, int row) => AddStatusRow(new Label(), name, value, row);

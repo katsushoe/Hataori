@@ -250,6 +250,7 @@ public partial class MonitorForm : Form
         DisplayLanguage.Text($"{targetType} '{targetId}' をキャンセルしますか？", $"Cancel {targetType} '{targetId}'?"),
         Text);
 
+    internal ContextMenuStrip TrayMenu => trayMenu;
     internal DataGridView TaskGrid => taskGrid;
     internal DataGridView AgentGrid => agentGrid;
     internal DataGridView SessionGrid => sessionGrid;
