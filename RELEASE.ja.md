@@ -40,7 +40,7 @@ Server、CLI、Monitorを自己完結型`win-x64` single-fileとしてpublishし
 
 - WiX ICE検証とMSI build自体が警告0、エラー0で完了していること。
 - `msiexec /i`（または既存Installへの Major Upgrade）がExit Code 0で完了すること。
-- MonitorとServerがログオンユーザーで起動し、ログオン時の起動登録がMonitorを指すこと。
+- MonitorとServerがログオンユーザーで起動し、タスクスケジューラの `Hataori Monitor-<ユーザーのSID>` がMonitorを指し、旧Run値が残っていないこと。
 - `hataori version`が新しいVersionを返すこと。
 - `hataori mcp status`が`connected: true`と想定通りの`tool_count`を返すこと。
 - 変更に関連する`hataori doctor`のチェックが合格すること（各チェックの検証内容は`SECURITY.md`と`docs/installation.md`を参照。`server`のようにServiceと同一アカウントが必要なチェックは、そのアカウント以外では`skipped: true`になるのが正しい挙動）。

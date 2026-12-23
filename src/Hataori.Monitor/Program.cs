@@ -31,6 +31,11 @@ internal static class Program
                 RunUpdateHelper(args[1], errors);
                 return;
             }
+            if (args.Length == 1 && args[0] is LogonStartupTask.RegisterArgument or LogonStartupTask.UnregisterArgument)
+            {
+                UpdateLogonStartup(args[0], errors);
+                return;
+            }
             var layout = InstallationLayout.Resolve(AppContext.BaseDirectory);
             var configuration = Path.GetFullPath(Environment.GetEnvironmentVariable("HATAORI_CONFIG_PATH") ?? layout.ConfigurationPath);
             var defaultLanguage = DisplayLanguage.ApplyFromConfiguration(configuration);
@@ -110,6 +115,31 @@ internal static class Program
         {
             Environment.ExitCode = 1;
             errors.Report(exception, null, DisplayLanguage.Text("Monitorの処理に失敗しました。ログを確認してください。", "Monitor operation failed. Check the log."), showDialog: !args.Contains("--stop", StringComparer.Ordinal));
+        }
+    }
+
+    /// <summary>MSIから呼ばれ、サインイン時の起動タスクを登録・解除します。失敗はログと終了コードで知らせ、画面は出しません。</summary>
+    private static void UpdateLogonStartup(string argument, MonitorErrorHandler errors)
+    {
+        try
+        {
+            var sid = LogonStartupTask.CurrentUserSid();
+            var taskName = LogonStartupTask.TaskNameFor(sid);
+            if (argument == LogonStartupTask.RegisterArgument)
+            {
+                LogonStartupTask.Register(taskName, sid, Environment.ProcessPath ?? throw new InvalidOperationException("Monitor executable path is unavailable."));
+                errors.Info("[Startup] Logon task registered");
+            }
+            else
+            {
+                LogonStartupTask.Unregister(taskName);
+                errors.Info("[Startup] Logon task removed");
+            }
+        }
+        catch (Exception exception)
+        {
+            Environment.ExitCode = 1;
+            errors.Report(exception, null, "Logon task update failed.", showDialog: false);
         }
     }
 

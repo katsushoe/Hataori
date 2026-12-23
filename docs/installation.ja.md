@@ -4,7 +4,7 @@
 
 ## 3.2.0.0以降のユーザー単位インストール
 
-`Hataori-<version>-user-x64.msi` はWindowsサービスを登録しません。Windowsにログオンすると、ユーザーの `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` からMonitorが通常権限で起動し、通知領域に常駐します。Monitorは同じユーザーでServerを起動します。「終了」またはログオフでServerも停止します。
+`Hataori-<version>-user-x64.msi` はWindowsサービスを登録しません。Windowsにログオンすると、タスクスケジューラのタスク `Hataori Monitor-<ユーザーのSID>` からMonitorが通常権限で起動し、通知領域に常駐します（3.2.19.0以前はレジストリのRunキーを使用。エクスプローラーが異常終了すると起動しないため、3.2.20.0で変更し、旧Run値は更新時に削除します）。自動起動を止めるには、タスクスケジューラでこのタスクを無効にします。無効の設定は更新後も維持します。タスクはアンインストール時に削除します。Monitorは同じユーザーでServerを起動します。「終了」またはログオフでServerも停止します。
 
 新規インストールの既定先は `%LOCALAPPDATA%\Hataori` です。旧サービス版を固定場所で使っている場合は、旧版MSIを手元に保持し、管理者のPowerShellで `installer/Initialize-UserInstall.ps1` に `-InstallRoot`、対象ユーザーの `-UserSid`、新規の保護されたバックアップ先を `-BackupDirectory` で指定します。スクリプトは設定とSQLiteのバックアップを検証し、旧サービス版を削除してから対象ユーザーに書き込みを許可します。Itoguruma認証の値は表示せずにユーザー用ファイルへ複製します。
 

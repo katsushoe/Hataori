@@ -75,10 +75,9 @@
             </Directory>
           </Directory>
           <Directory Id="MONITORDIR" Name="monitor">
-            <Component Id="MonitorExecutable" Guid="4FC00E99-25FF-45A8-AD94-A41CB61CF44D" Bitness="always64">
+            <Component Id="MonitorExecutable" Guid="41005D67-396D-4955-9534-3CB73B85C04D" Bitness="always64">
               <File Id="MonitorExe" Source="$(var.PublishRoot)\monitor\Hataori.Monitor.exe" />
-              <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Hataori" Value="&quot;[#MonitorExe]&quot; --startup" Type="string" KeyPath="yes" />
-              <RegistryValue Root="HKCU" Key="Software\Akatsukisoft\Hataori" Name="InstallRoot" Value="[INSTALL_ROOT]" Type="string" />
+              <RegistryValue Root="HKCU" Key="Software\Akatsukisoft\Hataori" Name="InstallRoot" Value="[INSTALL_ROOT]" Type="string" KeyPath="yes" />
               <Shortcut Id="MonitorShortcut" Directory="ProgramMenuFolder" Name="Hataori Monitor" Target="[#MonitorExe]" WorkingDirectory="INSTALL_ROOT" />
               <RemoveFolder Id="RemoveMonitorDir" On="uninstall" />
             </Component>
@@ -127,9 +126,16 @@
     <CustomAction Id="StopTray" Directory="MONITORDIR"
                   ExeCommand="&quot;[MONITORDIR]Hataori.Monitor.exe&quot; --stop"
                   Execute="immediate" Impersonate="yes" Return="check" />
+    <!-- 起動タスクを登録できなくてもインストールは続ける。失敗はMonitorのログに残る。 -->
+    <CustomAction Id="RegisterLogonTask" FileRef="MonitorExe" ExeCommand="--register-startup"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="UnregisterLogonTask" FileRef="MonitorExe" ExeCommand="--unregister-startup"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
     <InstallExecuteSequence>
       <Custom Action="StopTray" Before="InstallValidate" Condition="Installed OR WIX_UPGRADE_DETECTED" />
       <Custom Action="InitializeConfiguration" After="InstallFiles" Condition="NOT Installed" />
+      <Custom Action="UnregisterLogonTask" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RegisterLogonTask" Before="InstallFinalize" Condition="NOT REMOVE=&quot;ALL&quot;" />
     </InstallExecuteSequence>
   </Package>
 </Wix>
