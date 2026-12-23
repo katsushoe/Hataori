@@ -40,7 +40,7 @@ Perform an administrator-elevated install or Major Upgrade against a real instal
 
 - WiX ICE validation and the MSI build itself completed with 0 warnings, 0 errors.
 - `msiexec /i` (or Major Upgrade over an existing install) exits 0.
-- Monitor and Server start under the signed-in user account, and the logon entry points to Monitor.
+- Monitor and Server start under the signed-in user account, the Task Scheduler task `Hataori Monitor-<user SID>` points to Monitor, and no old Run value remains.
 - `hataori version` reports the new version.
 - `hataori mcp status` reports `connected: true` and the expected `tool_count`.
 - `hataori doctor` checks relevant to the change pass (see `SECURITY.md` and `docs/installation.md` for what each check verifies; a check that requires the same account as the service, such as `server`, is expected to report `skipped: true` outside that account).

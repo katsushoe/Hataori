@@ -4,7 +4,7 @@
 
 ## User installation in 3.2.0.0 and later
 
-`Hataori-<version>-user-x64.msi` registers Monitor in that user's Windows Run key. Monitor starts in the notification area when the user signs in and starts Server under the same account. Tray **Exit** or signing out stops Server. Ordinary use and updates run without elevation.
+`Hataori-<version>-user-x64.msi` registers the Task Scheduler task `Hataori Monitor-<user SID>` for that user. The task starts Monitor in the notification area when the user signs in, and Monitor starts Server under the same account. Versions up to 3.2.19.0 used the registry Run key, which Explorer processes, so Monitor did not start when Explorer crashed at sign-in; 3.2.20.0 replaces it and removes the old Run value on upgrade. To turn off automatic startup, disable the task in Task Scheduler. Upgrades keep it disabled, and uninstalling removes it. Tray **Exit** or signing out stops Server. Ordinary use and updates run without elevation.
 
 A new installation defaults to `%LOCALAPPDATA%\Hataori`. To migrate a fixed-root machine installation, retain the old MSI and run `installer/Initialize-UserInstall.ps1` as administrator with `-InstallRoot`, the intended Windows account's `-UserSid`, and a new `-BackupDirectory`. The script verifies a configuration and SQLite backup, removes the old MSI and service, grants the selected user access, and copies Itoguruma credentials to the protected user configuration without displaying the value.
 
