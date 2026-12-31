@@ -13,7 +13,6 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        ApplicationConfiguration.Initialize();
         var logger = new MonitorFileLogger();
         var errors = new MonitorErrorHandler(logger);
         System.Windows.Forms.Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
@@ -24,6 +23,13 @@ internal static class Program
             errors.Report(eventArgs.Exception, null, DisplayLanguage.Text("バックグラウンド処理でエラーが発生しました。ログを確認してください。", "A background operation failed. Check the log for details."), showDialog: true);
             eventArgs.SetObserved();
         };
+        // Windows Formsの初期化より前に行う。待つのは、画面を出さない自動起動の時だけにする。
+        var temp = TempDirectory.EnsureAvailable(args.Contains("--startup", StringComparer.OrdinalIgnoreCase) ? TempDirectory.LogonTimeout : TimeSpan.Zero);
+        if (temp.UsedFallback)
+            errors.Info($"[Startup] Temporary folder was not available after {temp.Waited.TotalMilliseconds:0} ms; using the Windows default folder for this run");
+        else if (temp.Waited > TimeSpan.FromSeconds(1))
+            errors.Info($"[Startup] Temporary folder became available after {temp.Waited.TotalMilliseconds:0} ms");
+        ApplicationConfiguration.Initialize();
         try
         {
             if (args.Length == 2 && args[0] == "--apply-update")
