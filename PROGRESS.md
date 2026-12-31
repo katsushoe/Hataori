@@ -1,8 +1,9 @@
 # PROGRESS.md Version
-2026.12.24
+2027.01.01
 
 # 変更履歴
 
+- 2027.01.01: 3.2.21.0で、サインイン時に一時フォルダーがまだないとMonitorが異常終了する問題を修正（ユーザーご本人の報告「Hataoriが起動してない？」と、実装・導入の指示）。事実: 00:14の再起動後、ログオンタスクがMonitorを00:14:56に起動し、00:15:42に`ApplicationConfiguration.Initialize()`内の`EnableVisualStyles`が`R:\Temp`へ書けず`DirectoryNotFoundException`で終了（.NET Runtime 1026）。`TEMP`・`TMP`はRAMディスクの`R:\Temp`で、フォルダーの作成は00:15:53。Serverも起動しなかった。修正: 画面の初期化より前に一時フォルダーへの書き込みを確認し、`--startup`では最大60秒待ち、使えなければ`%LOCALAPPDATA%\Temp`へこのプロセスだけ切り替える。例外ハンドラーの登録も初期化より前へ移した。Releaseビルド警告0・エラー0、テスト345件合格（スキップ1件、追加5件）。MSI `Hataori-3.2.21.0-user-x64.msi`を`E:\Hataori`へ導入し、`/health` ok・3.2.21.0、MCP 28 tools。`doctor`はItogurumaだけが未接続（Itogurumaのプロセスが動いていない）で、ほかの7項目は正常。詳細は`docs/validation/2027-01-01-installer-3.2.21.0.md`。実際のサインインでの確認は未実施。GitHub Releaseは未公開。
 - 2026.12.24: 07:10に残作業を再確認。`develop`は`origin/develop`より1件先行（`f32b8ac`、2026.12.23 23:25の確認記録が未push）、`releases/latest`は`v3.2.20.0`。Monitor・Serverは01:16のログオンタスクによる起動から3.2.20.0・優先度「通常以上」で稼働し`/health` ok・`doctor` healthy。00:36～01:16にWindowsのユーザープロファイルが読み込めず、一時プロファイル（`TEMP.MOOMOO.002`・`.003`）でのサインインと再起動（00:40、`ProfileRepair`アカウントから）があった。原因はレジストリのアンロード失敗（User Profiles Service 1512・1552）でHataoriの記録ではない。この間のServerの停止2回（00:36:04、01:11:23）はどちらも`Application is shutting down...`を記録した正常停止。Monitorの`[Session]`記録は2回とも通常のログフォルダーにない（01:11は一時プロファイルで動いていたためとみられる。00:36の理由は未確認）。00:45～01:11のItoguruma接続失敗（接続拒否）によりServerのエラー・警告が大半を占めるが、01:16の起動後は失敗0件。01:16以降はServerの遅い要求2件（最大10.7秒、01:18）と、その際のMonitorのタイムアウト1回（回復済み）のみ。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.23: 23:25に残作業を再確認。`develop`は`origin/develop`と一致（`4f52a39`）、`releases/latest`は`v3.2.20.0`、Monitor・Serverは22:33の起動から3.2.20.0で稼働し`doctor` healthy。22:45以降のServerの記録は遅い要求3件（23:11～23:16、1.0～1.3秒）のみで、エラー0件、Monitorの警告・エラー0件。ログオフ・シャットダウン時のServerの正常停止は、2026.12.14以降の6回すべてでMonitorログに記録あり（0.2～1.5秒）。残作業は0件。進捗率は全体100%、Phase 1 100%で据え置き。
 - 2026.12.23: 3.2.20.0をGitHub Releaseとして公開（ユーザーご本人の承認）。PR #26で`develop`を`main`へ反映（Githubie経由でmerge、merge commit `429cfbd`）、タグ`v3.2.20.0`を`429cfbd`へ作成し、Release `494687207`に導入・確認済みと同じMSI（SHA-256 `3af3d4e4…9ad9`、未署名）を添付。`releases/latest`が`v3.2.20.0`を返し、MSIのURLが`/download/v3.2.20.0/`、APIのダイジェストが一致することを確認。残作業は0件。
@@ -260,7 +261,12 @@ Phase 1（基盤・必須運用機能）: **100%**
 
 2026.12.23: `E:\Hataori`は3.2.20.0（ログオンタスクによる自動起動）で稼働中です。GitHub Releaseの最新は`v3.2.20.0`です。
 
-2026.12.24 07:10時点で、残作業はありません。3.2.20.0は同日、GitHub Release `v3.2.20.0`として公開済みです。
+2027.01.01: `E:\Hataori`は3.2.21.0（一時フォルダーの準備待ち）で稼働中です。GitHub Releaseの最新は`v3.2.20.0`です。残作業は次のとおりです。
+
+1. 3.2.21.0の自動起動を、実際の再起動かサインインで確認する。一時フォルダーを1秒より長く待った場合は、Monitorログに`[Startup] Temporary folder became available after …`が残る。
+2. 3.2.21.0をGitHub Releaseとして公開する（ユーザーご本人の承認が必要。1の確認後が望ましい）。
+
+（2026.12.24 07:10時点の記録）残作業はありません。3.2.20.0は同日、GitHub Release `v3.2.20.0`として公開済みです。
 
 （完了 2026.12.23）3.2.20.0のログオンタスクによる自動起動を、22:33:03の実際のサインインで確認した（22:33:05にタスクがMonitorを、22:33:06にMonitorがServerを起動）。
 

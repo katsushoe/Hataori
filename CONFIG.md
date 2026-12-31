@@ -67,6 +67,10 @@ Monitor and Server raise their own priority to Windows "Above normal" at startup
 
 Monitor raises its own shutdown order above the default at startup so that Windows notifies it before Server when the user signs out, restarts, or shuts down. When the session end is confirmed (`WM_ENDSESSION`), Monitor asks the Server it started to exit gracefully and waits up to 4 seconds, shorter than the Windows wait time (5 seconds by default). The result is written to the Monitor log as "Server stopped in …" or "Server did not stop within …". Server is not stopped when the sign-out is cancelled. There is no setting for this.
 
+### Temporary folder at startup
+
+Monitor needs the temporary folder (`TMP` / `TEMP` environment variables) to initialize its user interface. If it points to a location that is prepared after sign-in, such as a RAM disk, automatic startup (`--startup`) waits up to 60 seconds for it to become usable. If it is still unavailable, Monitor starts with `%LOCALAPPDATA%\Temp`. The switch applies only to that Monitor and the Server it starts; the Windows environment variables are not changed. When started manually, Monitor switches without waiting. The wait or the switch is written to the Monitor log. There is no setting for this.
+
 ### Tray "MCP server" menu
 
 The tray menu's **MCP server** submenu contains a status row with a lamp, **Check status**, **Start**, and **Stop**; the lamp is also shown on the **MCP server** item. Status comes from `http://<host>:<port>/health` built from `server.mcpHost`/`server.mcpPort` with a 2-second timeout (`http://127.0.0.1:45440/health` when the setting is unreadable or not loopback), and is rechecked each time the submenu opens.
